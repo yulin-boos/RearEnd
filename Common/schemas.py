@@ -3,6 +3,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from Knowledge.schemas import KnowledgeActivity, KnowledgeDecision
+from Shop.recommendation_schemas import ProductRecommendations
 
 
 class ApiError(BaseModel):
@@ -27,6 +28,7 @@ class ChatChecks(BaseModel):
 
 class ChatReply(BaseModel):
     recognition_id: str
+    revision: int | None = None
     model: str
     source: Literal["deepseek", "knowledge"] = "deepseek"
     reply: str
@@ -36,10 +38,12 @@ class ChatReply(BaseModel):
     usage: dict[str, int] = Field(default_factory=dict)
     truncated: bool = False
     knowledge: KnowledgeActivity = Field(default_factory=KnowledgeActivity)
+    recommendations: ProductRecommendations | None = None
 
 
 class RecognitionChat(BaseModel):
     recognition_id: str
+    revision: int | None = None
     configured: bool
     guard_configured: bool = False
     model: str
@@ -51,6 +55,7 @@ class RecognitionChat(BaseModel):
     truncated: bool = False
     guard: ChatChecks | None = None
     knowledge: KnowledgeActivity | None = None
+    recommendations: ProductRecommendations | None = None
 
 
 class ChatRequest(BaseModel):

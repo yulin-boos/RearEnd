@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+if [ "$RENEWED_LINEAGE" = /etc/letsencrypt/live/agri.170-106-137-89.sslip.io ]; then
+    nginx -t
+    systemctl reload nginx
+fi

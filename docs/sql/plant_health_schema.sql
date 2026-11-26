@@ -2,6 +2,7 @@
 -- Initial schema for a NEW plant_health database; not a migration for stu626.
 -- Target: MySQL 8.0.46, InnoDB, utf8mb4. Application timestamps are UTC.
 -- Existing API UUIDs and hn-* product identifiers are preserved.
+-- Version 0.9.0 adds user/admin roles; existing deployments use tools.migrate_user_roles.
 
 CREATE DATABASE plant_health CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE plant_health;
@@ -14,10 +15,13 @@ CREATE TABLE users (
     nickname VARCHAR(20) NOT NULL,
     phone VARCHAR(30) NOT NULL DEFAULT '',
     bio VARCHAR(80) NOT NULL DEFAULT '',
+    role VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT 'user',
     created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     PRIMARY KEY (id),
-    UNIQUE KEY uq_users_username (username)
+    UNIQUE KEY uq_users_username (username),
+    KEY ix_users_role_id (role, id),
+    CONSTRAINT ck_users_role CHECK (role IN ('user', 'admin'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='平台用户及个人资料';
 
 CREATE TABLE auth_sessions (

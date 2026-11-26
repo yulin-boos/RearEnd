@@ -1,0 +1,54 @@
+[
+  {
+    "id": "tomato-box-harvest",
+    "title": "番茄采收时节，田间忙起来了",
+    "content": "重庆南川河图镇的番茄基地曾在夏季迎来采收季。当地种植户积累田间管护经验，番茄挂果较为均匀。你最喜欢种哪个番茄品种？",
+    "category": "田间见闻",
+    "published_at": "2026-07-16",
+    "source_name": "重庆市农业农村委员会",
+    "source_url": "https://nyncw.cq.gov.cn/zwxx_161/qxlb/202607/t20260716_15825829_wap.html",
+    "image_author": "Jeffery Martin",
+    "image_source_url": "https://commons.wikimedia.org/wiki/File:Tomatoes_in_a_box.jpg",
+    "image_license": "CC0",
+    "image_license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+    "id": "rice-harvest",
+    "title": "水稻成熟了，抓住晴天收获",
+    "content": "云南玉溪峨山县的报道记录了村民抢抓晴好天气收获水稻的场景。每到丰收时节，田间总有忙碌的身影。你家乡的收获季是什么样的？",
+    "category": "丰收日常",
+    "published_at": "2026-09-07",
+    "source_name": "玉溪市人民政府",
+    "source_url": "https://www.yuxi.gov.cn/yxs/xqesx/20260907/1678760.html",
+    "image_author": "Maina Tudu",
+    "image_source_url": "https://commons.wikimedia.org/wiki/File:Paddy_field,_harvesting.jpg",
+    "image_license": "CC0",
+    "image_license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+    "id": "tomato-care",
+    "title": "种番茄，别忘了巡查大棚",
+    "content": "遇到大风天气前，可以留意当地预报，检查棚膜和压膜绳等设施；成熟的番茄及时采收。你平时有哪些大棚巡查经验？",
+    "category": "种植经验",
+    "published_at": "2025-04-10",
+    "source_name": "泰安市农业农村局",
+    "source_url": "https://nyncj.taian.gov.cn/art/2025/4/10/art_254904_10313608.html",
+    "image_author": "Choi Kwang-mo",
+    "image_source_url": "https://commons.wikimedia.org/wiki/File:2020-05-09_13.18.52_tomato_greenhouse.jpg",
+    "image_license": "CC0",
+    "image_license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+    "id": "summer-vegetables",
+    "title": "北方夏季种菜，水肥怎样管？",
+    "content": "北方夏季露地黄瓜、番茄等果菜，水肥管理要结合生长阶段。进入果实形成期可注意少量多次，具体还要结合当地天气和长势。",
+    "category": "农技参考",
+    "published_at": "2022-06-21",
+    "source_name": "农业农村部种植业管理司",
+    "source_url": "https://zzys.moa.gov.cn/gdxw/202206/t20220621_6403023.htm",
+    "image_author": "MdeVicente",
+    "image_source_url": "https://commons.wikimedia.org/wiki/File:Invernadero_pepinos.jpg",
+    "image_license": "CC0",
+    "image_license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  }
+]

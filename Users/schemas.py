@@ -3,6 +3,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+UserRole = Literal["user", "admin"]
+
 
 class LoginRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -66,6 +68,7 @@ class UserProfile(BaseModel):
     nickname: str
     phone: str
     bio: str
+    role: UserRole
     created_at: float
     updated_at: float
 
@@ -75,3 +78,16 @@ class LoginResponse(BaseModel):
     token_type: Literal["bearer"] = "bearer"
     expires_at: float
     user: UserProfile
+
+
+class RoleUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    role: UserRole
+
+
+class UserListResponse(BaseModel):
+    users: list[UserProfile]
+    total: int
+    limit: int
+    offset: int

@@ -186,7 +186,7 @@ class GuidanceService:
                                                 retrieval_error_code=retrieval_error))
                 metadata = {"source": "deepseek", "model": response.model, "usage": response.usage,
                             "guard": checks.model_dump(), "elapsed_ms": response.elapsed_ms,
-                            "source_ids": response.knowledge.source_ids, "guidance_state": response.model_dump(),
+                            "source_ids": response.knowledge.source_ids, "guidance_state": response.model_dump(exclude={"recommendations"}),
                             "knowledge_activity": response.knowledge.model_dump()}
                 await run_in_threadpool(chat.store.append_turn, body.recognition_id, session["revision"],
                                         question, reply, user_id, metadata)

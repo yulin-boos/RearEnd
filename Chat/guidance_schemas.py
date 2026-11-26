@@ -4,6 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_vali
 
 from Common.schemas import ChatChecks
 from Knowledge.schemas import KnowledgeActivity
+from Shop.recommendation_schemas import ProductRecommendations
 
 InformationField = Literal["crop", "symptoms", "onset", "spread", "affected_parts",
                            "watering", "fertilizing", "environment", "pests"]
@@ -86,3 +87,4 @@ class GuidanceResponse(BaseModel):
     usage: dict[str, int] = Field(default_factory=dict)
     guard: ChatChecks
     knowledge: KnowledgeActivity = Field(default_factory=KnowledgeActivity)
+    recommendations: ProductRecommendations | None = None

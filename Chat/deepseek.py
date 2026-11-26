@@ -1,3 +1,4 @@
+import re
 import httpx
 
 from Common.errors import ChatError
@@ -65,3 +66,55 @@ class DeepSeekClient:
         except (ValueError, KeyError, IndexError, TypeError):
             raise ChatError(502, "deepseek_invalid_response", "DeepSeek 返回了无效回复，请稍后重试。") from None
         return {"reply": reply.strip(), "usage": usage, "truncated": choice.get("finish_reason") == "length"}
+
+    async def complete_tools(self, messages: list[dict], tools: list[dict]) -> dict:
+        """Return a validated assistant message, including optional function calls."""
+        if not self.configured:
+            raise ChatError(503, "deepseek_not_configured", "尚未配置 DeepSeek 密钥，请在后端配置后重试。")
+        payload = {"model": self.settings.deepseek_model, "messages": messages, "tools": tools,
+                   "tool_choice": "auto", "stream": False, "thinking": {"type": "disabled"},
+                   "temperature": 0.3, "max_tokens": self.settings.deepseek_max_tokens}
+        try:
+            response = await self.client.post(
+                str(self.settings.deepseek_base_url).rstrip("/") + "/chat/completions",
+                headers={"Authorization": f"Bearer {self.settings.deepseek_api_key.get_secret_value()}"}, json=payload)
+        except httpx.TimeoutException:
+            raise ChatError(504, "deepseek_timeout", "智农帮回复超时，请稍后重试。") from None
+        except httpx.RequestError:
+            raise ChatError(502, "deepseek_connection_failed", "无法连接智能服务，请稍后重试。") from None
+        failures = {401: (503, "deepseek_auth_failed", "智能服务密钥无效。"),
+                    403: (503, "deepseek_auth_failed", "智能服务没有权限。"),
+                    402: (503, "deepseek_insufficient_balance", "智能服务账户余额不足。"),
+                    429: (429, "deepseek_rate_limited", "智能服务请求频繁，请稍后重试。")}
+        if response.status_code in failures:
+            raise ChatError(*failures[response.status_code])
+        if not response.is_success:
+            raise ChatError(502, "deepseek_unavailable", "智能服务暂不可用，请稍后重试。")
+        try:
+            data = response.json()
+            choice = data["choices"][0]
+            message = choice["message"]
+            reason = choice["finish_reason"]
+            if not isinstance(message, dict) or message.get("role") != "assistant": raise ValueError()
+            if reason == "tool_calls":
+                calls = message.get("tool_calls")
+                if not isinstance(calls, list) or not 1 <= len(calls) <= 3: raise ValueError()
+                if message.get("content") is not None and not isinstance(message.get("content"), str): raise ValueError()
+                seen = set()
+                for call in calls:
+                    function = call["function"]
+                    if (call.get("type") != "function" or not isinstance(call.get("id"), str)
+                            or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", call["id"]) or call["id"] in seen
+                            or not isinstance(function, dict) or not isinstance(function.get("name"), str)
+                            or not re.fullmatch(r"[a-z_]{1,64}", function["name"])
+                            or not isinstance(function.get("arguments"), str) or len(function["arguments"]) > 2048):
+                        raise ValueError()
+                    seen.add(call["id"])
+                return {"role": "assistant", "content": message.get("content"), "tool_calls": [
+                    {"id": call["id"], "type": "function", "function": {"name": call["function"]["name"],
+                     "arguments": call["function"]["arguments"]}} for call in calls]}
+            if reason != "stop" or not isinstance(message.get("content"), str) or not message["content"].strip():
+                raise ValueError()
+            return {"role": "assistant", "content": message["content"].strip()}
+        except (ValueError, KeyError, TypeError, IndexError):
+            raise ChatError(502, "deepseek_invalid_response", "智能服务回复不完整，请稍后重试。") from None

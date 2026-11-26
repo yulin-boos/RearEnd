@@ -1,5 +1,29 @@
+from starlette.datastructures import MutableHeaders
 from starlette.exceptions import HTTPException
 from starlette.responses import JSONResponse
+
+
+class PrivateResponseMiddleware:
+    """Disable storage of personal data, including validation and authorization errors."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        private_paths = ("/api/v1/agent", "/api/v1/auth", "/api/v1/users", "/api/v1/admin", "/api/v1/chat",
+                         "/api/v1/recognize", "/api/v1/results", "/api/v1/products/recommendations",
+                         "/api/v1/community/posts", "/api/v1/community/images", "/api/v1/orders")
+        path = scope.get("path", "")
+        if scope["type"] != "http" or not any(path == prefix or path.startswith(prefix + "/") for prefix in private_paths):
+            await self.app(scope, receive, send)
+            return
+
+        async def private_send(message):
+            if message["type"] == "http.response.start":
+                MutableHeaders(scope=message)["Cache-Control"] = "no-store"
+            await send(message)
+
+        await self.app(scope, receive, private_send)
 
 
 class UploadLimitMiddleware:

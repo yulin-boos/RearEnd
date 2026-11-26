@@ -129,7 +129,7 @@ class ChatService:
                             reuse_probability=selection.direct_probability, decision=reply_check.knowledge_decision,
                             error_code=reply_check.knowledge_error, retrieval_error_code=retrieval_error)
                         await self.finish_turn(recognition_id, session["revision"], knowledge)
-                        return ChatReply(recognition_id=recognition_id, model="knowledge", source="knowledge", reply=preset,
+                        return ChatReply(recognition_id=recognition_id, revision=session["revision"] + 1, model="knowledge", source="knowledge", reply=preset,
                             history_length=length, elapsed_ms=round((perf_counter() - started) * 1000, 3),
                             guard=ChatChecks(question=question_check, reply=reply_check), knowledge=knowledge)
                 context = json.dumps(session["context"], ensure_ascii=False)
@@ -149,7 +149,7 @@ class ChatService:
                                                          reply_check, recognition_id, references)
                 knowledge.retrieval_error_code = retrieval_error
                 await self.finish_turn(recognition_id, session["revision"], knowledge)
-            return ChatReply(recognition_id=recognition_id, model=self.settings.deepseek_model,
+            return ChatReply(recognition_id=recognition_id, revision=session["revision"] + 1, model=self.settings.deepseek_model,
                              history_length=length, elapsed_ms=round((perf_counter() - started) * 1000, 3),
                              guard=ChatChecks(question=question_check, reply=reply_check), knowledge=knowledge, **answer)
 
@@ -163,6 +163,7 @@ class ChatService:
             answer = await self.reply(recognition_id, user_id=user_id)
             state.status = "ready"
             state.reply = answer.reply
+            state.revision = answer.revision
             state.elapsed_ms = answer.elapsed_ms
             state.truncated = answer.truncated
             state.guard = answer.guard

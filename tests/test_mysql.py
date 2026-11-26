@@ -1,6 +1,6 @@
 """MySQL checks require a separately provisioned disposable test database."""
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 import json
 import os
 import time
@@ -8,6 +8,7 @@ from uuid import uuid4
 
 from fastapi.testclient import TestClient
 import httpx
+import pymysql
 import pytest
 
 from Chat.mysql_store import MySQLChatStore
@@ -37,6 +38,7 @@ def settings(tmp_path_factory):
     directory = tmp_path_factory.mktemp("mysql")
     return Settings.from_env().model_copy(update={
         "db_name": TEST_DATABASE, "result_dir": directory / "results",
+        "chat_db_path": directory / "chat.sqlite3", "knowledge_db_path": directory / "knowledge.sqlite3",
         "deepseek_api_key": Settings(deepseek_api_key="test-key-not-real").deepseek_api_key,
         "typesafe_api_key": Settings(typesafe_api_key="typesafe-test-not-real").typesafe_api_key,
     })
@@ -291,7 +293,7 @@ def test_guidance_state_messages_and_restart_are_atomic(settings, database):
         with database.cursor() as cursor:
             cursor.execute("SELECT context_snapshot,revision FROM conversations WHERE id=%s", (identifier,))
             row = cursor.fetchone()
-            assert row["revision"] == 2 and json_value(row["context_snapshot"])["guidance"] == result
+            assert row["revision"] == 2 and json_value(row["context_snapshot"])["guidance"] == {key: value for key, value in result.items() if key != "recommendations"}
             cursor.execute("SELECT role,guard_checks,knowledge_activity FROM chat_messages WHERE conversation_id=%s ORDER BY id", (identifier,))
             rows = cursor.fetchall()
             assert [row["role"] for row in rows] == ["user", "assistant", "user", "assistant"]
@@ -311,6 +313,138 @@ def test_guidance_state_messages_and_restart_are_atomic(settings, database):
         with database.cursor() as cursor:
             cursor.execute("SELECT COUNT(*) AS total FROM chat_messages WHERE conversation_id=%s", (identifier,))
             assert cursor.fetchone()["total"] == 4
+
+
+@pytest.fixture
+def role_store(settings, database):
+    # Only disposable test databases: keep role assertions independent of other account tests.
+    assert settings.db_name.startswith("plant_health_test_")
+    with database.cursor() as cursor:
+        cursor.execute("SELECT id FROM users WHERE role='admin'")
+        previous_admins = [row["id"] for row in cursor.fetchall()]
+        cursor.execute("UPDATE users SET role='user' WHERE role='admin'")
+    try:
+        yield MySQLUserStore(database, settings.auth_session_ttl_seconds)
+    finally:
+        with database.cursor() as cursor:
+            cursor.execute("UPDATE users SET role='user' WHERE role='admin'")
+            for identifier in previous_admins:
+                cursor.execute("UPDATE users SET role='admin' WHERE id=%s", (identifier,))
+
+
+def test_mysql_roles_permissions_sessions_and_constraints(settings, database, role_store):
+    with TestClient(make_app(settings, lambda request: httpx.Response(200, json=completion()))) as client:
+        admin, other = register(client), register(client)
+        admin_id, other_id = admin["user"]["id"], other["user"]["id"]
+        assert admin["user"]["role"] == other["user"]["role"] == "user"
+        assert client.get("/api/v1/admin/users", headers=bearer(admin)).status_code == 403
+        role_store.bootstrap_admin(admin["user"]["username"])
+        assert client.get("/api/v1/users/me", headers=bearer(admin)).json()["role"] == "admin"
+        page = client.get("/api/v1/admin/users", headers=bearer(admin), params={"role": "admin", "limit": 1}).json()
+        assert page["total"] == 1 and page["users"][0]["id"] == admin_id
+        path = "/api/v1/admin/users/" + other_id + "/role"
+        assert client.patch(path, headers=bearer(other), json={"role": "admin"}).status_code == 403
+        assert client.patch(path, headers=bearer(admin), json={"role": "admin"}).json()["role"] == "admin"
+        assert client.get("/api/v1/admin/users", headers=bearer(other)).status_code == 200
+        assert client.patch(path, headers=bearer(admin), json={"role": "user"}).json()["role"] == "user"
+        assert client.get("/api/v1/admin/users", headers=bearer(other)).status_code == 403
+        blocked = client.patch("/api/v1/admin/users/" + admin_id + "/role", headers=bearer(admin), json={"role": "user"})
+        assert blocked.status_code == 409 and blocked.json()["error"]["code"] == "last_admin"
+        with pytest.raises(UserError) as error:
+            role_store.set_role(other_id, "admin", other_id)
+        assert error.value.code == "admin_required"
+        with closing(database._connect()) as connection:
+            with connection.cursor() as cursor:
+                with pytest.raises(pymysql.MySQLError) as constraint_error:
+                    cursor.execute("UPDATE users SET role='owner' WHERE id=%s", (other_id,))
+                assert constraint_error.value.args[0] == 3819
+    with TestClient(make_app(settings, lambda request: httpx.Response(200, json=completion()))) as client:
+        assert client.get("/api/v1/admin/users", headers=bearer(admin)).status_code == 200
+        assert client.get("/api/v1/admin/users", headers=bearer(other)).status_code == 403
+        assert client.post("/api/v1/auth/login", json={"username": admin["user"]["username"], "password": PASSWORD}).json()["user"]["role"] == "admin"
+
+
+def test_mysql_concurrent_demotions_preserve_one_admin(role_store, database):
+    first = role_store.register(RegisterRequest(username="role_" + uuid4().hex[:20], password=PASSWORD))
+    second = role_store.register(RegisterRequest(username="role_" + uuid4().hex[:20], password=PASSWORD))
+    role_store.bootstrap_admin(first.user.username)
+    role_store.set_role(second.user.id, "admin", first.user.id)
+
+    def demote(identifier):
+        try:
+            return role_store.set_role(identifier, "user", identifier).role
+        except UserError as error:
+            return error.code
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(demote, [first.user.id, second.user.id]))
+    assert results.count("user") == 1 and "last_admin" in results
+    assert role_store.list_users(role="admin").total == 1
+
+
+def test_product_recommendations_mysql_ownership_and_current_catalog(settings, database):
+    from tests.test_recommendations import TomatoRecognizer, ids, query
+    def no_provider(request):
+        raise AssertionError("Product recommendation queries do not use AI providers")
+    with TestClient(make_app(settings, no_provider, recognizer=TomatoRecognizer)) as client:
+        owner, other = register(client), register(client)
+        recognized = client.post("/api/v1/recognize", headers=bearer(owner), files={"file": ("leaf.png", image_bytes())},
+                                 data={"auto_analyze": "false", "save_result": "false"}).json()
+        identifier = recognized["request_id"]
+        before = client.app.state.chat.store.get(identifier, owner["user"]["id"])
+        for headers in [{}, bearer(other)]:
+            assert query(client, identifier, headers=headers).status_code == 404
+        response = query(client, identifier, headers=bearer(owner)).json()
+        assert response["status"] == "ready" and "hn-8521914" in ids(response)
+        product = response["products"][0]["product"]
+        assert product == client.get("/api/v1/products/" + product["id"]).json()
+        catalog = client.app.state.product_catalog
+        catalog.cache_seconds = 0
+        with database.cursor() as cursor:
+            cursor.execute("UPDATE products SET price=%s,price_max=%s WHERE id=%s",
+                           (product["price"] + 1, product["price_max"] + 1, product["id"]))
+        try:
+            refreshed = query(client, identifier, headers=bearer(owner)).json()
+            quote = next(item["product"] for item in refreshed["products"] if item["product"]["id"] == product["id"])
+            assert quote["price"] == product["price"] + 1
+            assert client.app.state.chat.store.get(identifier, owner["user"]["id"]) == before
+        finally:
+            with database.cursor() as cursor:
+                cursor.execute("UPDATE products SET price=%s,price_max=%s WHERE id=%s",
+                               (product["price"], product["price_max"], product["id"]))
+
+
+def test_product_recommendations_mysql_guidance_and_restart(settings, database):
+    from tests.test_guidance import draft, guided_completion, question
+    from tests.test_recommendations import TomatoRecognizer, ids, query
+    calls = []
+    def handler(request):
+        calls.append(json.loads(request.content))
+        data = draft()
+        if len(calls) > 1:
+            data["analysis"] = "实际为黄瓜，当前症状可能与白粉病有关。"
+            data["questions"] = [question("onset")]
+        return httpx.Response(200, json=guided_completion(data))
+    with TestClient(make_app(settings, handler, recognizer=TomatoRecognizer)) as client:
+        owner = register(client)
+        response = client.post("/api/v1/recognize", headers=bearer(owner), files={"file": ("leaf.png", image_bytes())},
+                               data={"auto_analyze": "false", "save_result": "false"})
+        identifier = response.json()["request_id"]
+        client.post("/api/v1/chat/guidance", headers=bearer(owner), json={"recognition_id": identifier})
+        second = client.post("/api/v1/chat/guidance", headers=bearer(owner), json={"recognition_id": identifier,
+            "revision": 1, "answers": {"crop": "黄瓜", "symptoms": "白色粉层"}})
+        assert second.status_code == 200, second.text
+        result = second.json()
+        assert result["recommendations"]["status"] == "ready" and "hn-8732359" in ids(result["recommendations"])
+        with database.cursor() as cursor:
+            cursor.execute("SELECT context_snapshot FROM conversations WHERE id=%s", (identifier,))
+            state = json_value(cursor.fetchone()["context_snapshot"])["guidance"]
+            assert "recommendations" not in state
+    with TestClient(make_app(settings, handler, recognizer=TomatoRecognizer)) as client:
+        restored = client.get("/api/v1/chat/guidance/" + identifier, headers=bearer(owner)).json()
+        assert restored == result
+        assert query(client, identifier, headers=bearer(owner)).json() == result["recommendations"]
+        assert len(calls) == 2
 
 
 @pytest.mark.integration

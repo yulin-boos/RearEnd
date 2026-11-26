@@ -6,7 +6,7 @@ import time
 from uuid import uuid4
 
 from Common.errors import UserError
-from Users.schemas import LoginRequest, LoginResponse, ProfileUpdate, RegisterRequest, UserProfile
+from Users.schemas import LoginRequest, LoginResponse, ProfileUpdate, RegisterRequest, RoleUpdate, UserListResponse, UserProfile
 from Users.security import DUMMY_PASSWORD_HASH, hash_password, token_hash, verify_password
 
 
@@ -35,9 +35,14 @@ class UserStore:
                 nickname TEXT NOT NULL,
                 phone TEXT NOT NULL DEFAULT '',
                 bio TEXT NOT NULL DEFAULT '',
+                role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
                 created_at REAL NOT NULL,
                 updated_at REAL NOT NULL
             )""")
+            columns = {row["name"] for row in connection.execute("PRAGMA table_info(users)")}
+            if "role" not in columns:
+                connection.execute("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin'))")
+            connection.execute("CREATE INDEX IF NOT EXISTS users_role_id ON users(role, id)")
             connection.execute("""CREATE TABLE IF NOT EXISTS auth_sessions (
                 token_hash TEXT PRIMARY KEY,
                 user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -68,7 +73,7 @@ class UserStore:
         try:
             with self.connection() as connection:
                 connection.execute("""INSERT INTO users
-                    (id, username, password_hash, nickname, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)""",
+                    (id, username, password_hash, nickname, role, created_at, updated_at) VALUES (?, ?, ?, ?, 'user', ?, ?)""",
                     (identifier, body.username, encoded, body.nickname or body.username[:20], now, now))
                 row = connection.execute("SELECT * FROM users WHERE id = ?", (identifier,)).fetchone()
                 return self._session(connection, self.profile(row))
@@ -113,3 +118,44 @@ class UserStore:
         if row is None:
             raise UserError(401, "invalid_session", "登录已失效，请重新登录。")
         return self.profile(row)
+
+    def list_users(self, limit=20, offset=0, role=None) -> UserListResponse:
+        clause = " WHERE role = ?" if role is not None else ""
+        parameters = (role,) if role is not None else ()
+        with self.connection() as connection:
+            total = connection.execute("SELECT COUNT(*) FROM users" + clause, parameters).fetchone()[0]
+            rows = connection.execute("SELECT * FROM users" + clause + " ORDER BY created_at, id LIMIT ? OFFSET ?",
+                                      (*parameters, limit, offset)).fetchall()
+        return UserListResponse(users=[self.profile(row) for row in rows], total=total, limit=limit, offset=offset)
+
+    def set_role(self, identifier, role, actor_id) -> UserProfile:
+        role = RoleUpdate(role=role).role
+        with self.connection() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            admins = {row["id"] for row in connection.execute("SELECT id FROM users WHERE role = 'admin'")}
+            # Recheck inside the write transaction: a previously authorized actor can be demoted while waiting.
+            if actor_id not in admins:
+                raise UserError(403, "admin_required", "此操作需要管理员权限。")
+            row = connection.execute("SELECT * FROM users WHERE id = ?", (identifier,)).fetchone()
+            if row is None:
+                raise UserError(404, "user_not_found", "用户不存在。")
+            if row["role"] == "admin" and role == "user" and len(admins) == 1:
+                raise UserError(409, "last_admin", "至少需要保留一个管理员。")
+            if row["role"] != role:
+                connection.execute("UPDATE users SET role = ?, updated_at = ? WHERE id = ?", (role, time.time(), identifier))
+                row = connection.execute("SELECT * FROM users WHERE id = ?", (identifier,)).fetchone()
+            return self.profile(row)
+
+    def bootstrap_admin(self, username) -> UserProfile:
+        """Trusted local operator only; never called by a public registration endpoint."""
+        with self.connection() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            row = connection.execute("SELECT * FROM users WHERE username = ?", (username.strip().lower(),)).fetchone()
+            if row is None:
+                raise UserError(404, "user_not_found", "请先注册这个账号，再设置管理员。")
+            if row["role"] == "admin":
+                return self.profile(row)
+            if connection.execute("SELECT COUNT(*) FROM users WHERE role = 'admin'").fetchone()[0]:
+                raise UserError(409, "admin_already_initialized", "已有管理员，请通过管理员接口修改角色。")
+            connection.execute("UPDATE users SET role = 'admin', updated_at = ? WHERE id = ?", (time.time(), row["id"]))
+            return self.profile(connection.execute("SELECT * FROM users WHERE id = ?", (row["id"],)).fetchone())

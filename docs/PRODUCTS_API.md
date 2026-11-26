@@ -9,6 +9,7 @@
 | `GET /api/v1/products?limit=200&offset=0` | 全部200件商品，返回 `{products,total,offset,limit}` |
 | `GET /api/v1/products?category=tools&q=剪&sort=price_asc` | 分类、关键词、价格排序 |
 | `GET /api/v1/products/categories` | 七类及各类数量 |
+| `GET /api/v1/products/recommendations?recognition_id=<会话ID>` | 根据最新作物和可能病因匹配商品，默认最多 3 件 |
 | `GET /api/v1/products/hn-4253818` | 单件详情，包含报价说明、完整来源描述和图库 |
 | `GET /api/v1/products/images/hn-4253818-01.jpg` | 本地原始商品图片，无需第三方图片服务 |
 
@@ -19,6 +20,8 @@
 图片地址在响应中为同域相对路径，前端将服务根地址与路径拼接。服务器只提供目录中被商品实际引用的图片，不公开任意文件。原始图片地址、尺寸和摘要另保存在 `source_image_urls`、`image_metadata`。
 
 ## 素材与配置
+
+后端 0.10.0 增加病因商品推荐。问答响应自动附加 `recommendations`，也可以单独查询；会话权限、版本、推荐状态和字段说明见 [商品推荐接口说明](PRODUCT_RECOMMENDATIONS_API.md)。
 
 MySQL 模式从 `plant_health` 的 `product_categories`、`products`、`product_variants`、`product_images` 读取目录，采用 30 秒缓存。图片文件仍由 `Shop/data/images/` 提供；可通过 `PRODUCT_DATA_DIR` 指定素材目录，相对路径继续以 `Visual` 为基准。数据库保存原图来源、尺寸和摘要，数据库变化会在缓存到期后的查询中生效。
 

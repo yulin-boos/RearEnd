@@ -1,31 +1,26 @@
-import logging
-from Common.errors import DatabaseError
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, Response
 from fastapi.responses import FileResponse
 
-from Shop.catalog import CatalogUnavailable, ProductCatalog
+from API.dependencies import get_product_catalog as get_catalog, optional_user
+from API.product_recommendations import query_recommendations
+from Shop.catalog import ProductCatalog
+from Shop.recommendation_schemas import ProductRecommendations
 from Shop.schemas import AgriProduct, CategoryCount, ProductCategory, ProductPage, ProductSort
+from Users.schemas import UserProfile
 
-logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1/products", tags=["农业商品"])
 
 
-def get_catalog(request: Request) -> ProductCatalog:
-    catalog = getattr(request.app.state, "product_catalog", None)
-    if catalog is None:
-        if request.app.state.settings.database_backend == "mysql":
-            raise DatabaseError()
-        catalog = ProductCatalog(request.app.state.settings.product_data_dir)
-        request.app.state.product_catalog = catalog
-    try:
-        catalog.ensure_loaded()
-    except CatalogUnavailable as error:
-        logger.error("Agricultural product catalog is unavailable", exc_info=error)
-        raise HTTPException(503, {"code": "product_catalog_unavailable",
-                                  "message": "农业商品数据暂不可用，请检查后端商品素材配置"}) from error
-    return catalog
+@router.get("/recommendations", response_model=ProductRecommendations, summary="根据会话当前病因分析推荐农业商品")
+def product_recommendations(request: Request, response: Response,
+                            recognition_id: Annotated[str, Query(pattern=r"^[0-9a-f]{32}$")],
+                            user: Annotated[UserProfile | None, Depends(optional_user)],
+                            limit: Annotated[int, Query(ge=1, le=10)] = 3,
+                            revision: Annotated[int | None, Query(ge=0)] = None):
+    response.headers["Cache-Control"] = "no-store"
+    return query_recommendations(request, recognition_id, user.id if user else None, limit, revision)
 
 
 @router.get("", response_model=ProductPage, summary="农业商品列表、搜索和分页")

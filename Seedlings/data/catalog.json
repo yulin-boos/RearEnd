@@ -1,0 +1,771 @@
+{
+  "capturedAt": "2026-11-17",
+  "source": "惠农网",
+  "categories": [
+    "茄子",
+    "番茄",
+    "辣椒",
+    "黄瓜",
+    "苦瓜",
+    "西瓜",
+    "南瓜",
+    "丝瓜",
+    "玉米",
+    "甜瓜",
+    "生菜",
+    "油麦菜",
+    "白菜",
+    "莴笋",
+    "娃娃菜",
+    "甘蓝",
+    "花椰菜",
+    "西兰花",
+    "芹菜",
+    "草莓"
+  ],
+  "offers": [
+    {
+      "id": "7710530",
+      "title": "中茄苗 烧烤茄苗长茄子苗圆茄子，长茄子苗基地直发",
+      "category": "茄子",
+      "price": "0.5",
+      "unit": "株",
+      "minimum": "500",
+      "spec": "",
+      "place": "丰顺县",
+      "shopName": "广东威阳种苗基地",
+      "sourceUrl": "https://www.cnhnb.com/gongying/7710530/",
+      "image": "/api/v1/seedlings/images/7710530.jpg"
+    },
+    {
+      "id": "7790495",
+      "title": "广东西红柿苗大红西红柿苗普罗旺斯西红柿苗产量高基地直发",
+      "category": "番茄",
+      "price": "0.5",
+      "unit": "株",
+      "minimum": "1000",
+      "spec": "籽播苗|35天苗龄|五叶一心",
+      "place": "丰顺县",
+      "shopName": "广东威阳种苗基地",
+      "sourceUrl": "https://www.cnhnb.com/gongying/7790495/",
+      "image": "/api/v1/seedlings/images/7790495.jpg"
+    },
+    {
+      "id": "7671002",
+      "title": "朝天椒苗 小米椒苗 辣椒苗 广东种苗育苗基地直发",
+      "category": "辣椒",
+      "price": "0.25",
+      "unit": "株",
+      "minimum": "1000",
+      "spec": "8～10片真叶",
+      "place": "丰顺县",
+      "shopName": "广东威阳种苗基地",
+      "sourceUrl": "https://www.cnhnb.com/gongying/7671002/",
+      "image": "/api/v1/seedlings/images/7671002.jpg"
+    },
+    {
+      "id": "8359534",
+      "title": "刺黄瓜苗 黄瓜苗耐热抗性好 油亮黄瓜 广东基地直发",
+      "category": "黄瓜",
+      "price": "0.45",
+      "unit": "株",
+      "minimum": "800",
+      "spec": "",
+      "place": "丰顺县",
+      "shopName": "广东威阳种苗基地",
+      "sourceUrl": "https://www.cnhnb.com/gongying/8359534/",
+      "image": "/api/v1/seedlings/images/8359534.jpg"
+    },
+    {
+      "id": "6087104",
+      "title": "辣椒苗牛角椒苗大果型牛角椒苗301 308产量高抗病",
+      "category": "辣椒",
+      "price": "0.15",
+      "unit": "株",
+      "minimum": "10000",
+      "spec": "脱毒|8～10片真叶",
+      "place": "宿州",
+      "shopName": "丰农育苗基地",
+      "sourceUrl": "https://www.cnhnb.com/gongying/6087104/",
+      "image": "/api/v1/seedlings/images/6087104.jpg"
+    },
+    {
+      "id": "6087149",
+      "title": "西红柿苗大红果硬粉番茄苗硬粉西红柿苗耐运输抗病抗裂",
+      "category": "番茄",
+      "price": "0.18",
+      "unit": "棵",
+      "minimum": "5000",
+      "spec": "籽播苗|五叶一心",
+      "place": "宿州",
+      "shopName": "丰农育苗基地",
+      "sourceUrl": "https://www.cnhnb.com/gongying/6087149/",
+      "image": "/api/v1/seedlings/images/6087149.jpg"
+    },
+    {
+      "id": "8161916",
+      "title": "黄瓜苗强磁黄瓜苗密刺嫁接黄瓜苗",
+      "category": "黄瓜",
+      "price": "0.65",
+      "unit": "株",
+      "minimum": "5000",
+      "spec": "10-15cm",
+      "place": "宿州",
+      "shopName": "丰农育苗基地",
+      "sourceUrl": "https://www.cnhnb.com/gongying/8161916/",
+      "image": "/api/v1/seedlings/images/8161916.jpg"
+    },
+    {
+      "id": "7698039",
+      "title": "黄瓜苗  嫁接黄瓜苗 强雌油亮瓜条顺直  短把密刺",
+      "category": "黄瓜",
+      "price": "0.5",
+      "unit": "株",
+      "minimum": "1000",
+      "spec": "10-15cm",
+      "place": "寿光市",
+      "shopName": "寿光邦禾农业",
+      "sourceUrl": "https://www.cnhnb.com/gongying/7698039/",
+      "image": "/api/v1/seedlings/images/7698039.jpg"
+    },
+    {
+      "id": "7698053",
+      "title": "茄子苗  嫁接紫萼长茄苗  嫁接绿萼长茄苗  嫁接圆茄苗",
+      "category": "茄子",
+      "price": "0.4",
+      "unit": "株",
+      "minimum": "1000",
+      "spec": "",
+      "place": "寿光市",
+      "shopName": "寿光邦禾农业",
+      "sourceUrl": "https://www.cnhnb.com/gongying/7698053/",
+      "image": "/api/v1/seedlings/images/7698053.jpg"
+    },
+    {
+      "id": "7619328",
+      "title": "千禧番茄苗 西红柿苗 贝贝番茄苗  釜山88番茄苗",
+      "category": "番茄",
+      "price": "0.55",
+      "unit": "株",
+      "minimum": "1000",
+      "spec": "33天苗龄|四两叶一心|籽播苗",
+      "place": "寿光市",
+      "shopName": "寿光邦禾农业",
+      "sourceUrl": "https://www.cnhnb.com/gongying/7619328/",
+      "image": "/api/v1/seedlings/images/7619328.jpg"
+    },
+    {
+      "id": "7616181",
+      "title": "二荆条辣椒苗  黑线椒苗  黄线椒苗 耐低温 抗病性强",
+      "category": "辣椒",
+      "price": "0.35",
+      "unit": "株",
+      "minimum": "1000",
+      "spec": "脱毒|8～10片真叶",
+      "place": "寿光市",
+      "shopName": "寿光邦禾农业",
+      "sourceUrl": "https://www.cnhnb.com/gongying/7616181/",
+      "image": "/api/v1/seedlings/images/7616181.jpg"
+    },
+    {
+      "id": "6826233",
+      "title": "黄瓜种苗 精品大黄瓜苗",
+      "category": "黄瓜",
+      "price": "0.65",
+      "unit": "株",
+      "minimum": "500",
+      "spec": "",
+      "place": "寿光市",
+      "shopName": "山东锦晟种业有限公司",
+      "sourceUrl": "https://www.cnhnb.com/gongying/6826233/",
+      "image": "/api/v1/seedlings/images/6826233.jpg"
+    },
+    {
+      "id": "7088994",
+      "title": "绿苦瓜种子  绿剑3号苦瓜苗",
+      "category": "苦瓜",
+      "price": "1.8",
+      "unit": "株",
+      "minimum": "200",
+      "spec": "自根苗|97%以上",
+      "place": "寿光市",
+      "shopName": "山东锦晟种业有限公司",
+      "sourceUrl": "https://www.cnhnb.com/gongying/7088994/",
+      "image": "/api/v1/seedlings/images/7088994.jpg"
+    },
+    {
+      "id": "7790459",
+      "title": "美都西瓜苗",
+      "category": "西瓜",
+      "price": "0.6",
+      "unit": "株",
+      "minimum": "1000",
+      "spec": "容器苗|实生苗",
+      "place": "丰顺县",
+      "shopName": "广东威阳种苗基地",
+      "sourceUrl": "https://www.cnhnb.com/gongying/7790459/",
+      "image": "/api/v1/seedlings/images/7790459.jpg"
+    },
+    {
+      "id": "8107609",
+      "title": "贝贝板栗南瓜苗",
+      "category": "南瓜",
+      "price": "0.65",
+      "unit": "株",
+      "minimum": "500",
+      "spec": "",
+      "place": "丰顺县",
+      "shopName": "广东威阳种苗基地",
+      "sourceUrl": "https://www.cnhnb.com/gongying/8107609/",
+      "image": "/api/v1/seedlings/images/8107609.jpg"
+    },
+    {
+      "id": "8107652",
+      "title": "棱角丝瓜苗",
+      "category": "丝瓜",
+      "price": "0.65",
+      "unit": "株",
+      "minimum": "500",
+      "spec": "",
+      "place": "丰顺县",
+      "shopName": "广东威阳种苗基地",
+      "sourceUrl": "https://www.cnhnb.com/gongying/8107652/",
+      "image": "/api/v1/seedlings/images/8107652.jpg"
+    },
+    {
+      "id": "7710508",
+      "title": "甜脆玉米苗",
+      "category": "玉米",
+      "price": "0.25",
+      "unit": "株",
+      "minimum": "1000",
+      "spec": "",
+      "place": "丰顺县",
+      "shopName": "广东威阳种苗基地",
+      "sourceUrl": "https://www.cnhnb.com/gongying/7710508/",
+      "image": "/api/v1/seedlings/images/7710508.jpg"
+    },
+    {
+      "id": "7869350",
+      "title": "美浓香瓜苗",
+      "category": "甜瓜",
+      "price": "0.65",
+      "unit": "株",
+      "minimum": "500",
+      "spec": "容器苗",
+      "place": "丰顺县",
+      "shopName": "广东威阳种苗基地",
+      "sourceUrl": "https://www.cnhnb.com/gongying/7869350/",
+      "image": "/api/v1/seedlings/images/7869350.jpg"
+    },
+    {
+      "id": "8557856",
+      "title": "意大利生菜苗",
+      "category": "生菜",
+      "price": "0.07",
+      "unit": "株",
+      "minimum": "20000",
+      "spec": "",
+      "place": "陆良县",
+      "shopName": "云南永华禾丰农业",
+      "sourceUrl": "https://www.cnhnb.com/gongying/8557856/",
+      "image": "/api/v1/seedlings/images/8557856.jpg"
+    },
+    {
+      "id": "8359339",
+      "title": "云南油麦菜苗",
+      "category": "油麦菜",
+      "price": "0.05",
+      "unit": "株",
+      "minimum": "60000",
+      "spec": "",
+      "place": "陆良县",
+      "shopName": "云南永华禾丰农业",
+      "sourceUrl": "https://www.cnhnb.com/gongying/8359339/",
+      "image": "/api/v1/seedlings/images/8359339.jpg"
+    },
+    {
+      "id": "8359344",
+      "title": "云南白菜苗",
+      "category": "白菜",
+      "price": "0.08",
+      "unit": "株",
+      "minimum": "50000",
+      "spec": "",
+      "place": "陆良县",
+      "shopName": "云南永华禾丰农业",
+      "sourceUrl": "https://www.cnhnb.com/gongying/8359344/",
+      "image": "/api/v1/seedlings/images/8359344.jpg"
+    },
+    {
+      "id": "8359340",
+      "title": "云南莴笋苗",
+      "category": "莴笋",
+      "price": "0.13",
+      "unit": "株",
+      "minimum": "15000",
+      "spec": "",
+      "place": "陆良县",
+      "shopName": "云南永华禾丰农业",
+      "sourceUrl": "https://www.cnhnb.com/gongying/8359340/",
+      "image": "/api/v1/seedlings/images/8359340.jpg"
+    },
+    {
+      "id": "8413766",
+      "title": "抗大根大娃娃菜苗",
+      "category": "娃娃菜",
+      "price": "0.06",
+      "unit": "株",
+      "minimum": "50000",
+      "spec": "",
+      "place": "陆良县",
+      "shopName": "云南永华禾丰农业",
+      "sourceUrl": "https://www.cnhnb.com/gongying/8413766/",
+      "image": "/api/v1/seedlings/images/8413766.jpg"
+    },
+    {
+      "id": "6204309",
+      "title": "牛心甘蓝苗",
+      "category": "甘蓝",
+      "price": "0.12",
+      "unit": "棵",
+      "minimum": "1000",
+      "spec": "",
+      "place": "通海县",
+      "shopName": "茶氏育苗",
+      "sourceUrl": "https://www.cnhnb.com/gongying/6204309/",
+      "image": "/api/v1/seedlings/images/6204309.jpg"
+    },
+    {
+      "id": "6064508",
+      "title": "京丰一号甘蓝苗",
+      "category": "甘蓝",
+      "price": "0.1",
+      "unit": "棵",
+      "minimum": "1000",
+      "spec": "",
+      "place": "通海县",
+      "shopName": "茶氏育苗",
+      "sourceUrl": "https://www.cnhnb.com/gongying/6064508/",
+      "image": "/api/v1/seedlings/images/6064508.jpg"
+    },
+    {
+      "id": "6085516",
+      "title": "青梗小米粒松花菜苗",
+      "category": "花椰菜",
+      "price": "0.14",
+      "unit": "棵",
+      "minimum": "1000",
+      "spec": "",
+      "place": "通海县",
+      "shopName": "茶氏育苗",
+      "sourceUrl": "https://www.cnhnb.com/gongying/6085516/",
+      "image": "/api/v1/seedlings/images/6085516.jpg"
+    },
+    {
+      "id": "6429135",
+      "title": "西兰花穴盘苗",
+      "category": "西兰花",
+      "price": "0.2",
+      "unit": "棵",
+      "minimum": "1500",
+      "spec": "",
+      "place": "通海县",
+      "shopName": "茶氏育苗",
+      "sourceUrl": "https://www.cnhnb.com/gongying/6429135/",
+      "image": "/api/v1/seedlings/images/6429135.jpg"
+    },
+    {
+      "id": "6728659",
+      "title": "云南香芹苗",
+      "category": "芹菜",
+      "price": "0.03",
+      "unit": "株",
+      "minimum": "10000",
+      "spec": "",
+      "place": "通海县",
+      "shopName": "茶氏育苗",
+      "sourceUrl": "https://www.cnhnb.com/gongying/6728659/",
+      "image": "/api/v1/seedlings/images/6728659.jpg"
+    },
+    {
+      "id": "8183282",
+      "title": "维多利亚口感番茄苗",
+      "category": "番茄",
+      "price": "0.7",
+      "unit": "株",
+      "minimum": "1000",
+      "spec": "四两叶一心|30天苗龄",
+      "place": "寿光市",
+      "shopName": "寿光大文农业",
+      "sourceUrl": "https://www.cnhnb.com/gongying/8183282/",
+      "image": "/api/v1/seedlings/images/8183282.jpg"
+    },
+    {
+      "id": "8183353",
+      "title": "铁皮草莓番茄苗",
+      "category": "番茄",
+      "price": "0.8",
+      "unit": "株",
+      "minimum": "1000",
+      "spec": "30天苗龄|四两叶一心",
+      "place": "寿光市",
+      "shopName": "寿光大文农业",
+      "sourceUrl": "https://www.cnhnb.com/gongying/8183353/",
+      "image": "/api/v1/seedlings/images/8183353.jpg"
+    },
+    {
+      "id": "8224146",
+      "title": "普罗旺斯番茄苗",
+      "category": "番茄",
+      "price": "0.45",
+      "unit": "株",
+      "minimum": "1000",
+      "spec": "四两叶一心|30天苗龄",
+      "place": "寿光市",
+      "shopName": "寿光大文农业",
+      "sourceUrl": "https://www.cnhnb.com/gongying/8224146/",
+      "image": "/api/v1/seedlings/images/8224146.jpg"
+    },
+    {
+      "id": "8208870",
+      "title": "2K礼品西瓜苗",
+      "category": "西瓜",
+      "price": "0.6",
+      "unit": "棵",
+      "minimum": "1000",
+      "spec": "",
+      "place": "寿光市",
+      "shopName": "寿光大文农业",
+      "sourceUrl": "https://www.cnhnb.com/gongying/8208870/",
+      "image": "/api/v1/seedlings/images/8208870.jpg"
+    },
+    {
+      "id": "4968136",
+      "title": "青椒穴盘苗",
+      "category": "辣椒",
+      "price": "0.2",
+      "unit": "棵",
+      "minimum": "10000",
+      "spec": "脱毒|10～14片真叶",
+      "place": "宿州",
+      "shopName": "雪泋育苗",
+      "sourceUrl": "https://www.cnhnb.com/gongying/4968136/",
+      "image": "/api/v1/seedlings/images/4968136.jpg"
+    },
+    {
+      "id": "5074555",
+      "title": "螺丝辣椒苗",
+      "category": "辣椒",
+      "price": "0.2",
+      "unit": "棵",
+      "minimum": "10000",
+      "spec": "10～14片真叶|脱毒",
+      "place": "宿州",
+      "shopName": "雪泋育苗",
+      "sourceUrl": "https://www.cnhnb.com/gongying/5074555/",
+      "image": "/api/v1/seedlings/images/5074555.jpg"
+    },
+    {
+      "id": "4950373",
+      "title": "长茄与圆茄种苗",
+      "category": "茄子",
+      "price": "0.2",
+      "unit": "棵",
+      "minimum": "10000",
+      "spec": "",
+      "place": "淮北",
+      "shopName": "雪泋育苗",
+      "sourceUrl": "https://www.cnhnb.com/gongying/4950373/",
+      "image": "/api/v1/seedlings/images/4950373.jpg"
+    },
+    {
+      "id": "4276994",
+      "title": "西兰花种苗",
+      "category": "西兰花",
+      "price": "0.23",
+      "unit": "棵",
+      "minimum": "20000",
+      "spec": "",
+      "place": "中牟县",
+      "shopName": "郑州绿源种苗有限公司",
+      "sourceUrl": "https://www.cnhnb.com/gongying/4276994/",
+      "image": "/api/v1/seedlings/images/4276994.jpg"
+    },
+    {
+      "id": "4636720",
+      "title": "耐热58花椰菜苗",
+      "category": "花椰菜",
+      "price": "0.16",
+      "unit": "棵",
+      "minimum": "99999",
+      "spec": "",
+      "place": "中牟县",
+      "shopName": "郑州绿源种苗有限公司",
+      "sourceUrl": "https://www.cnhnb.com/gongying/4636720/",
+      "image": "/api/v1/seedlings/images/4636720.jpg"
+    },
+    {
+      "id": "5653799",
+      "title": "甘蓝包菜苗",
+      "category": "甘蓝",
+      "price": "0.13",
+      "unit": "棵",
+      "minimum": "20000",
+      "spec": "",
+      "place": "中牟县",
+      "shopName": "郑州绿源种苗有限公司",
+      "sourceUrl": "https://www.cnhnb.com/gongying/5653799/",
+      "image": "/api/v1/seedlings/images/5653799.jpg"
+    },
+    {
+      "id": "5395270",
+      "title": "雅典娜口感番茄苗",
+      "category": "番茄",
+      "price": "1",
+      "unit": "棵",
+      "minimum": "3000",
+      "spec": "三叶一心|28天苗龄",
+      "place": "中牟县",
+      "shopName": "郑州绿源种苗有限公司",
+      "sourceUrl": "https://www.cnhnb.com/gongying/5395270/",
+      "image": "/api/v1/seedlings/images/5395270.jpg"
+    },
+    {
+      "id": "4445141",
+      "title": "奶油草莓苗",
+      "category": "草莓",
+      "price": "0.35",
+      "unit": "株",
+      "minimum": "30000",
+      "spec": "地栽苗|20~30公分|母株分枝",
+      "place": "泰安",
+      "shopName": "泰安市紫岳农业科技有限公司",
+      "sourceUrl": "https://www.cnhnb.com/gongying/4445141/",
+      "image": "/api/v1/seedlings/images/4445141.jpg"
+    },
+    {
+      "id": "4360735",
+      "title": "淡雪草莓苗",
+      "category": "草莓",
+      "price": "0.7",
+      "unit": "株",
+      "minimum": "50000",
+      "spec": "母株分枝|20~30公分|地栽苗",
+      "place": "泰安",
+      "shopName": "泰安市紫岳农业科技有限公司",
+      "sourceUrl": "https://www.cnhnb.com/gongying/4360735/",
+      "image": "/api/v1/seedlings/images/4360735.jpg"
+    },
+    {
+      "id": "4282661",
+      "title": "甜宝草莓苗",
+      "category": "草莓",
+      "price": "0.48",
+      "unit": "株",
+      "minimum": "50000",
+      "spec": "20~30公分|地栽苗|压条",
+      "place": "泰安",
+      "shopName": "泰安市紫岳农业科技有限公司",
+      "sourceUrl": "https://www.cnhnb.com/gongying/4282661/",
+      "image": "/api/v1/seedlings/images/4282661.jpg"
+    },
+    {
+      "id": "4373896",
+      "title": "甜查理草莓苗",
+      "category": "草莓",
+      "price": "0.25",
+      "unit": "株",
+      "minimum": "50000",
+      "spec": "20~30公分|母株分枝|地栽苗",
+      "place": "泰安",
+      "shopName": "泰安市紫岳农业科技有限公司",
+      "sourceUrl": "https://www.cnhnb.com/gongying/4373896/",
+      "image": "/api/v1/seedlings/images/4373896.jpg"
+    }
+  ],
+  "nurseries": [
+    {
+      "id": "442652616",
+      "name": "广东威阳种苗基地",
+      "place": "丰顺县",
+      "description": "公开店铺位于丰顺县，可查询茄子、番茄、辣椒、黄瓜、西瓜、南瓜、丝瓜、玉米、甜瓜等种苗的供应资料与规格报价。",
+      "sourceUrl": "https://www.cnhnb.com/homepage/442652616/",
+      "images": [
+        "/api/v1/seedlings/images/7710530.jpg",
+        "/api/v1/seedlings/images/7790495.jpg",
+        "/api/v1/seedlings/images/7671002.jpg"
+      ],
+      "varieties": [
+        "中茄苗 烧烤茄苗长茄子苗圆茄子，长茄子苗基地直发",
+        "广东西红柿苗大红西红柿苗普罗旺斯西红柿苗产量高基地直发",
+        "朝天椒苗 小米椒苗 辣椒苗 广东种苗育苗基地直发",
+        "刺黄瓜苗 黄瓜苗耐热抗性好 油亮黄瓜 广东基地直发",
+        "美都西瓜苗",
+        "贝贝板栗南瓜苗",
+        "棱角丝瓜苗",
+        "甜脆玉米苗",
+        "美浓香瓜苗"
+      ]
+    },
+    {
+      "id": "970417350",
+      "name": "丰农育苗基地",
+      "place": "宿州",
+      "description": "公开店铺位于宿州，可查询辣椒、番茄、黄瓜等种苗的供应资料与规格报价。",
+      "sourceUrl": "https://www.cnhnb.com/homepage/970417350/",
+      "images": [
+        "/api/v1/seedlings/images/6087104.jpg",
+        "/api/v1/seedlings/images/6087149.jpg",
+        "/api/v1/seedlings/images/8161916.jpg"
+      ],
+      "varieties": [
+        "辣椒苗牛角椒苗大果型牛角椒苗301 308产量高抗病",
+        "西红柿苗大红果硬粉番茄苗硬粉西红柿苗耐运输抗病抗裂",
+        "黄瓜苗强磁黄瓜苗密刺嫁接黄瓜苗"
+      ]
+    },
+    {
+      "id": "168559310",
+      "name": "寿光邦禾农业",
+      "place": "寿光市",
+      "description": "公开店铺位于寿光市，可查询黄瓜、茄子、番茄、辣椒等种苗的供应资料与规格报价。",
+      "sourceUrl": "https://www.cnhnb.com/homepage/168559310/",
+      "images": [
+        "/api/v1/seedlings/images/7698039.jpg",
+        "/api/v1/seedlings/images/7698053.jpg",
+        "/api/v1/seedlings/images/7619328.jpg"
+      ],
+      "varieties": [
+        "黄瓜苗  嫁接黄瓜苗 强雌油亮瓜条顺直  短把密刺",
+        "茄子苗  嫁接紫萼长茄苗  嫁接绿萼长茄苗  嫁接圆茄苗",
+        "千禧番茄苗 西红柿苗 贝贝番茄苗  釜山88番茄苗",
+        "二荆条辣椒苗  黑线椒苗  黄线椒苗 耐低温 抗病性强"
+      ]
+    },
+    {
+      "id": "739016314",
+      "name": "山东锦晟种业有限公司",
+      "place": "寿光市",
+      "description": "公开店铺位于寿光市，可查询黄瓜、苦瓜等种苗的供应资料与规格报价。",
+      "sourceUrl": "https://www.cnhnb.com/homepage/739016314/",
+      "images": [
+        "/api/v1/seedlings/images/6826233.jpg",
+        "/api/v1/seedlings/images/7088994.jpg"
+      ],
+      "varieties": [
+        "黄瓜种苗 精品大黄瓜苗",
+        "绿苦瓜种子  绿剑3号苦瓜苗"
+      ]
+    },
+    {
+      "id": "133326032",
+      "name": "云南永华禾丰农业",
+      "place": "陆良县",
+      "description": "公开店铺位于陆良县，可查询生菜、油麦菜、白菜、莴笋、娃娃菜等种苗的供应资料与规格报价。",
+      "sourceUrl": "https://www.cnhnb.com/homepage/133326032/",
+      "images": [
+        "/api/v1/seedlings/images/8557856.jpg",
+        "/api/v1/seedlings/images/8359339.jpg",
+        "/api/v1/seedlings/images/8359344.jpg"
+      ],
+      "varieties": [
+        "意大利生菜苗",
+        "云南油麦菜苗",
+        "云南白菜苗",
+        "云南莴笋苗",
+        "抗大根大娃娃菜苗"
+      ]
+    },
+    {
+      "id": "257018602",
+      "name": "茶氏育苗",
+      "place": "通海县",
+      "description": "公开店铺位于通海县，可查询甘蓝、花椰菜、西兰花、芹菜等种苗的供应资料与规格报价。",
+      "sourceUrl": "https://www.cnhnb.com/homepage/257018602/",
+      "images": [
+        "/api/v1/seedlings/images/6204309.jpg",
+        "/api/v1/seedlings/images/6064508.jpg",
+        "/api/v1/seedlings/images/6085516.jpg"
+      ],
+      "varieties": [
+        "牛心甘蓝苗",
+        "京丰一号甘蓝苗",
+        "青梗小米粒松花菜苗",
+        "西兰花穴盘苗",
+        "云南香芹苗"
+      ]
+    },
+    {
+      "id": "771912786",
+      "name": "寿光大文农业",
+      "place": "寿光市",
+      "description": "公开店铺位于寿光市，可查询番茄、西瓜等种苗的供应资料与规格报价。",
+      "sourceUrl": "https://www.cnhnb.com/homepage/771912786/",
+      "images": [
+        "/api/v1/seedlings/images/8183282.jpg",
+        "/api/v1/seedlings/images/8183353.jpg",
+        "/api/v1/seedlings/images/8224146.jpg"
+      ],
+      "varieties": [
+        "维多利亚口感番茄苗",
+        "铁皮草莓番茄苗",
+        "普罗旺斯番茄苗",
+        "2K礼品西瓜苗"
+      ]
+    },
+    {
+      "id": "5356952",
+      "name": "雪泋育苗",
+      "place": "宿州",
+      "description": "公开店铺位于宿州，可查询辣椒、茄子等种苗的供应资料与规格报价。",
+      "sourceUrl": "https://www.cnhnb.com/homepage/5356952/",
+      "images": [
+        "/api/v1/seedlings/images/4968136.jpg",
+        "/api/v1/seedlings/images/5074555.jpg",
+        "/api/v1/seedlings/images/4950373.jpg"
+      ],
+      "varieties": [
+        "青椒穴盘苗",
+        "螺丝辣椒苗",
+        "长茄与圆茄种苗"
+      ]
+    },
+    {
+      "id": "4346806",
+      "name": "郑州绿源种苗有限公司",
+      "place": "中牟县",
+      "description": "公开店铺位于中牟县，可查询西兰花、花椰菜、甘蓝、番茄等种苗的供应资料与规格报价。",
+      "sourceUrl": "https://www.cnhnb.com/homepage/4346806/",
+      "images": [
+        "/api/v1/seedlings/images/4276994.jpg",
+        "/api/v1/seedlings/images/4636720.jpg",
+        "/api/v1/seedlings/images/5653799.jpg"
+      ],
+      "varieties": [
+        "西兰花种苗",
+        "耐热58花椰菜苗",
+        "甘蓝包菜苗",
+        "雅典娜口感番茄苗"
+      ]
+    },
+    {
+      "id": "853512",
+      "name": "泰安市紫岳农业科技有限公司",
+      "place": "泰安",
+      "description": "公开店铺位于泰安，可查询草莓等种苗的供应资料与规格报价。",
+      "sourceUrl": "https://www.cnhnb.com/homepage/853512/",
+      "images": [
+        "/api/v1/seedlings/images/4445141.jpg",
+        "/api/v1/seedlings/images/4360735.jpg",
+        "/api/v1/seedlings/images/4282661.jpg"
+      ],
+      "varieties": [
+        "奶油草莓苗",
+        "淡雪草莓苗",
+        "甜宝草莓苗",
+        "甜查理草莓苗"
+      ]
+    }
+  ]
+}

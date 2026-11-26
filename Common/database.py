@@ -110,6 +110,10 @@ class Database:
             present = {row["TABLE_NAME"] for row in cursor.fetchall()}
             if not TABLES.issubset(present):
                 raise RuntimeError("MySQL 业务表未初始化，请先执行数据库迁移工具。")
+            cursor.execute("SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=%s AND TABLE_NAME='users'",
+                           (self.settings.db_name,))
+            if "role" not in {row["COLUMN_NAME"] for row in cursor.fetchall()}:
+                raise RuntimeError("MySQL 用户角色尚未迁移，请由数据库管理员执行 tools.migrate_user_roles。")
 
     def check(self):
         with self.cursor() as cursor:

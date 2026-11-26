@@ -1,8 +1,10 @@
 # 病虫害图片识别后端
 
-用户注册、登录、退出、个人资料及登录后聊天归属规则见 [用户接口说明](USERS_API.md)。
+用户注册、登录、退出、个人资料、管理员角色及登录后聊天归属规则见 [用户接口说明](USERS_API.md)。后端 0.9.0 在用户对象中返回 `role`，新增管理员用户列表和角色修改接口。
 
 根据识别候选、置信度和已回答信息生成结构化追问、补充后继续分析的接口见 [引导接口说明](GUIDANCE_API.md)：`POST /api/v1/chat/guidance` 生成或更新，`GET /api/v1/chat/guidance/{recognition_id}` 恢复状态。
+
+后端 0.10.0 根据最新作物和可能病因匹配现有商品，在问答及识别分析中附加 `recommendations`，并提供 `GET /api/v1/products/recommendations` 单独查询；完整字段及返回状态见 [商品推荐接口说明](PRODUCT_RECOMMENDATIONS_API.md)。
 
 后端已按功能拆分到 `RearEnd/API`、`Chat`、`Jev`、`Knowledge`、`Common` 和 `Visual/recognition`。完整目录说明和统一启动方法见 [后端目录说明](../README.md)。启动、依赖安装和测试统一在 `RearEnd` 根目录执行。
 

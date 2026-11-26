@@ -5,6 +5,7 @@ from fastapi.responses import FileResponse
 from starlette.concurrency import run_in_threadpool
 
 from API.dependencies import get_chat_service, get_service, optional_user
+from API.product_recommendations import attach_recommendations
 from Common.schemas import ClassInfo, RecognitionResponse
 from Users.schemas import UserProfile
 from Visual.recognition.images import clean_filename
@@ -42,6 +43,8 @@ async def recognize(
             user.id if user else None,
         )
         result.chat = await request.app.state.chat.analyze(result.request_id, auto_analyze, user.id if user else None)
+        if result.chat.status == "ready":
+            await attach_recommendations(request, result.chat, user.id if user else None)
         return result
     finally:
         await file.close()

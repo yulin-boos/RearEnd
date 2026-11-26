@@ -9,6 +9,7 @@ RearEnd/
 ├── API/                        HTTP 接口
 │   ├── main.py                 应用创建、服务初始化及路由注册
 │   ├── dependencies.py         获取识别和对话服务
+│   ├── product_recommendations.py  根据会话附加或查询商品推荐
 │   ├── errors.py               统一错误响应
 │   ├── middleware.py           上传大小限制
 │   └── routes/
@@ -18,7 +19,7 @@ RearEnd/
 │       ├── guidance.py         引导追问、补充信息及状态恢复
 │       ├── knowledge.py        知识库列表、搜索及详情
 │       ├── products.py         农资目录、分类和图片
-│       └── users.py            注册、登录、退出及个人资料
+│       └── users.py            注册、登录、个人资料及管理员用户管理
 ├── Chat/                       智能对话
 │   ├── service.py              首轮分析、多轮对话及知识复用
 │   ├── guidance.py             根据候选与补充信息更新问题及建议
@@ -46,6 +47,8 @@ RearEnd/
 ├── Shop/                       农资目录
 │   ├── mysql_catalog.py        MySQL 商品、分类、规格和图库
 │   ├── catalog.py              目录验证、筛选及离线数据读取
+│   ├── recommendations.py      根据最新作物、病因及管理建议匹配商品
+│   ├── recommendation_schemas.py  商品推荐响应结构
 │   └── data/images/            已采集商品图片
 ├── Visual/                     图像识别及现有运行资源
 │   ├── recognition/
@@ -70,11 +73,15 @@ RearEnd/
 │   ├── DATABASE_DESIGN.md     12 张表的设计及关系图
 │   ├── MYSQL_MIGRATION.md     MySQL 接入、备份和验证记录
 │   ├── GUIDANCE_API.md        引导问题、补充回答及前端调用流程
+│   ├── PRODUCT_RECOMMENDATIONS_API.md  病因商品推荐及刷新接口
 │   ├── sql/                   初始建表定义
 │   └── verification/          历史模型验证记录
 ├── model/                     YOLO 与 CLIP 模型权重
 ├── tests/                     接口及各功能模块的回归测试、图片样例
-├── tools/migrate_mysql.py     从 SQLite 和商品 JSON 迁移至空 MySQL 库
+├── tools/                     数据迁移和部署工具
+│   ├── migrate_mysql.py       从 SQLite 和商品 JSON 迁移至空 MySQL 库
+│   ├── migrate_user_roles.py  备份并迁移现有 MySQL 用户角色
+│   └── bootstrap_admin.py     从已有账号设置首个管理员
 ├── requirements.txt           运行依赖
 ├── requirements-dev.txt       开发与测试依赖
 ├── pytest.ini                 根目录测试配置
@@ -86,7 +93,11 @@ RearEnd/
 
 ## 启动
 
-在 PowerShell 中进入 `RearEnd`，执行：
+正式后端运行在 `remote_1`，鸿蒙前端默认连接 `https://agri.170-106-137-89.sslip.io`。后端改动须部署到 `remote_1` 后才会在线上生效。HTTPS 配置见 [部署文档](docs/HTTPS_DEPLOYMENT.md)。
+
+农资商城支持服务端订单和模拟支付收银台，订单及支付流水持久化保存，不产生实际扣款。接口见 [订单与模拟支付](docs/ORDERS_API.md)。
+
+需要在本机调试时，可在 PowerShell 中进入 `RearEnd`，执行：
 
 ```powershell
 .\start.ps1
@@ -119,7 +130,11 @@ RearEnd/
 
 植物问题引导使用 `POST /api/v1/chat/guidance`：传入识别/会话 ID 生成最多 3 个追问，再携带 `revision` 和 `answers` 提交补充，返回更新的问题、分析及建议。状态和已回答信息保存在会话中，GET 可在重启后恢复。字段和调用示例见 [引导接口说明](docs/GUIDANCE_API.md)。
 
-用户注册、登录、退出和个人资料接口见 [用户接口说明](docs/USERS_API.md)。本地 `.env` 已配置远程数据库的专用应用账号和 TLS。MySQL 模式启动时校验表结构，连接失败不会回退到 SQLite 或 JSON。连接密码仅保存在被 Git 忽略的 `.env` 中。
+后端 0.10.0 为引导问答、普通聊天及识别首轮分析增加 `recommendations`，默认从实际商品目录匹配最多 3 件商品，随最新分析及补充作物更新。也可通过 `GET /api/v1/products/recommendations` 单独刷新。推荐返回完整商品和匹配理由，无匹配或信息不足时返回空列表，不额外调用 AI。字段、状态及接入示例见 [商品推荐接口说明](docs/PRODUCT_RECOMMENDATIONS_API.md)。
+
+农产品行情接口为 `GET /api/v1/market-prices`，支持 `scope=national`（农业农村部监测日报）和 `scope=beijing`（北京新发地市场公开报价），可通过 `query` 查询名称，后者支持 `page` 翻页。行情返回来源、原始报价日期和单位；北京数据是单个批发市场价格，不能视为全国价格。来源不可用时返回明确错误，已有内存缓存则标记为过期缓存。具体限制和数据来源见 [行情接口说明](docs/MARKET_PRICES_API.md)。
+
+用户注册、登录、退出、个人资料及管理员用户管理接口见 [用户接口说明](docs/USERS_API.md)。`users.role` 区分 `user` 和 `admin`，注册默认普通用户，后台由管理员查看用户与修改角色。本地 `.env` 已配置远程数据库的专用应用账号和 TLS。MySQL 模式启动时校验表结构，连接失败不会回退到 SQLite 或 JSON。连接密码仅保存在被 Git 忽略的 `.env` 中。
 
 数据库架构见 [数据库设计](docs/DATABASE_DESIGN.md)，本次迁移、备份和验证记录见 [数据库接入记录](docs/MYSQL_MIGRATION.md)。新增部署需先由数据库管理员执行 `docs/sql/plant_health_schema.sql`，再为业务库配置专用的 SELECT/INSERT/UPDATE/DELETE 账号。
 

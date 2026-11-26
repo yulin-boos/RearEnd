@@ -148,6 +148,15 @@ def test_classes_health_and_cors(client):
     assert client.get("/openapi.json").status_code == 200
 
 
+@pytest.mark.parametrize('method', ['PUT', 'DELETE'])
+def test_community_cross_origin_methods_are_allowed(client, method):
+    response=client.options('/api/v1/community/posts/'+'0'*32+'/like', headers={
+        'Origin':'http://localhost:5173', 'Access-Control-Request-Method':method,
+        'Access-Control-Request-Headers':'Authorization,Content-Type'})
+    assert response.status_code==200
+    assert response.headers['access-control-allow-origin']=='http://localhost:5173'
+
+
 def test_filename_is_not_used_as_storage_path(client, settings):
     response = client.post("/api/v1/recognize", files={"file": ("../../leaf.png", image_bytes())})
     data = response.json()

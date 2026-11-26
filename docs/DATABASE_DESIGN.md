@@ -47,6 +47,7 @@ erDiagram
         char32 id PK
         varchar username UK
         varchar nickname
+        varchar role
     }
     auth_sessions {
         char64 token_hash PK
@@ -112,7 +113,7 @@ erDiagram
 
 | 模块 | 表 | 保存内容与主要字段 |
 | --- | --- | --- |
-| 用户 | `users` | `id`、`username`、`password_hash`、`nickname`、`phone`、`bio`、创建和修改时间 |
+| 用户 | `users` | `id`、`username`、`password_hash`、`nickname`、`phone`、`bio`、`role`（`user` / `admin`）、创建和修改时间 |
 | 用户 | `auth_sessions` | 登录令牌的 `token_hash`、`user_id`、创建和过期时间 |
 | 识别 | `recognitions` | 归属用户、图片名称和尺寸、模型、叶片检查、置信度阈值、返回候选数量、识别状态、耗时、结果图片路径及过期时间 |
 | 识别 | `recognition_predictions` | 识别 ID、排名、模型类别 ID、英文和中文标签、作物、病害或健康状态、置信度 |
@@ -135,6 +136,7 @@ erDiagram
 2. 登录创建随机令牌，只把 SHA256 摘要写入 `auth_sessions`，明文令牌只返回给客户端。
 3. 每次鉴权查询令牌摘要、有效期和所属用户；退出删除当前会话。默认登录有效期继续为 7 天。
 4. 用户名统一转为小写，数据库唯一约束覆盖重复注册。
+5. 注册固定普通用户；每次鉴权读取最新角色，管理员用户管理接口由后端校验权限。角色修改通过事务锁保留最后一个管理员；已有有效令牌在下次请求采用新角色。角色迁移及首个管理员设置见 [USERS_API.md](USERS_API.md)。
 
 ### 上传叶片并咨询
 

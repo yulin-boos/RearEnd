@@ -20,3 +20,4 @@ Visual/storage/*.log
 Visual/storage/*.sqlite3*
 Visual/storage/results/*
 !Visual/storage/results/.gitkeep
+/local-data/

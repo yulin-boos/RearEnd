@@ -6,15 +6,21 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.concurrency import run_in_threadpool
 
 from API.errors import register_error_handlers
-from API.middleware import UploadLimitMiddleware
-from API.routes import chat, guidance, health, knowledge, products, recognition, users
+from API.middleware import PrivateResponseMiddleware, UploadLimitMiddleware
+from API.routes import agent, briefing, chat, community, guidance, health, knowledge, market, products, recognition, seedlings, users
+from API.routes import orders
+from Agent.advisories import PlantingBriefingService
+from Agent.service import AgentService
 from Chat.deepseek import DeepSeekClient
 from Chat.service import ChatService
 from Common.config import Settings
+from Community.store import CommunityStore
 from Common.database import Database
 from Jev.guard import JevGuard
+from Market.service import MarketPriceService
 from Shop.catalog import ProductCatalog
 from Shop.mysql_catalog import MySQLProductCatalog
+from Shop.orders import OrderStore
 from Users.store import UserStore
 from Users.mysql_store import MySQLUserStore
 from Visual.recognition.images import cleanup_results
@@ -28,6 +34,14 @@ def create_app(settings: Settings | None = None, service_factory: Callable = Yol
     @asynccontextmanager
     async def lifespan(application: FastAPI):
         database = Database(settings) if settings.database_backend == "mysql" else None
+        market_service = MarketPriceService()
+        application.state.market_prices = market_service
+        community = CommunityStore(settings.chat_db_path.parent / 'community')
+        await run_in_threadpool(community.initialize)
+        application.state.community = community
+        order_store = OrderStore(settings.chat_db_path.parent / "orders.sqlite3")
+        await run_in_threadpool(order_store.initialize)
+        application.state.orders = order_store
         chat_service = ChatService(settings, deepseek_factory(settings), jev_factory(settings), database)
         user_store = MySQLUserStore(database, settings.auth_session_ttl_seconds) if database else UserStore(settings.chat_db_path, settings.auth_session_ttl_seconds)
         try:
@@ -38,6 +52,11 @@ def create_app(settings: Settings | None = None, service_factory: Callable = Yol
             application.state.database = database
             await run_in_threadpool(user_store.initialize)
             await chat_service.initialize()
+            application.state.planting_briefing = PlantingBriefingService(market_service.client, application.state.product_catalog)
+            agent_service = AgentService(settings, chat_service, market_service, application.state.product_catalog,
+                                         application.state.planting_briefing)
+            await agent_service.initialize()
+            application.state.agent = agent_service
             settings.result_dir.mkdir(parents=True, exist_ok=True)
             await run_in_threadpool(cleanup_results, settings.result_dir, settings.result_ttl_seconds)
             service = service_factory(settings)
@@ -47,28 +66,33 @@ def create_app(settings: Settings | None = None, service_factory: Callable = Yol
             application.state.users = user_store
             yield
         finally:
+            application.state.agent = None
             application.state.recognizer = None
             application.state.chat = None
             application.state.users = None
             try:
                 await chat_service.close()
             finally:
-                if database:
-                    database.close()
-                application.state.database = None
+                try:
+                    await market_service.close()
+                finally:
+                    if database:
+                        database.close()
+                    application.state.database = None
 
     application = FastAPI(
-        title="植物病虫害与农资商店 API", version="0.8.0",
+        title="植物病虫害与农资商店 API", version="0.10.0",
         description="先检查叶片并识别病害；Jev 检查话题和已有知识适用性，优先复用匹配问答，否则由 DeepSeek 回复，支持携带识别上下文的多轮对话。",
         lifespan=lifespan,
     )
     application.state.settings = settings
     application.state.product_catalog = ProductCatalog(settings.product_data_dir) if settings.database_backend == "sqlite" else None
     application.add_middleware(UploadLimitMiddleware, max_body_bytes=settings.max_upload_bytes + 64 * 1024)
+    application.add_middleware(PrivateResponseMiddleware)
     if settings.cors_origins:
         application.add_middleware(
             CORSMiddleware, allow_origins=settings.cors_origins,
-            allow_methods=["GET", "POST", "PATCH"], allow_headers=["*"],
+            allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE"], allow_headers=["*"],
         )
     register_error_handlers(application)
     application.include_router(health.router)
@@ -76,7 +100,13 @@ def create_app(settings: Settings | None = None, service_factory: Callable = Yol
     application.include_router(chat.router)
     application.include_router(guidance.router)
     application.include_router(knowledge.router)
+    application.include_router(market.router)
+    application.include_router(seedlings.router)
+    application.include_router(community.router)
+    application.include_router(agent.router)
+    application.include_router(briefing.router)
     application.include_router(products.router)
+    application.include_router(orders.router)
     application.include_router(users.router)
     return application
 

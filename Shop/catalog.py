@@ -78,11 +78,15 @@ class ProductCatalog:
             by_id[product.id] = product
         self._by_id, self._images, self._products = by_id, images, tuple(products)
 
-    def list(self, *, limit=24, offset=0, q=None, category=None, sort="default") -> ProductPage:
+    def list(self, *, limit=24, offset=0, q=None, category=None, sort="default", min_price=None, max_price=None) -> ProductPage:
         self.ensure_loaded()
         products = list(self._products or ())
         if category:
             products = [product for product in products if product.category == category]
+        if min_price is not None:
+            products = [product for product in products if product.price >= min_price]
+        if max_price is not None:
+            products = [product for product in products if product.price <= max_price]
         query = (q or "").strip().casefold()
         if query:
             terms = query.split()
@@ -96,6 +100,10 @@ class ProductCatalog:
         if sort != "default":
             products = sorted(products, key=lambda product: product.price, reverse=sort == "price_desc")
         return ProductPage(products=products[offset:offset + limit], total=len(products), offset=offset, limit=limit)
+
+    def snapshot(self) -> tuple[AgriProduct, ...]:
+        self.ensure_loaded()
+        return self._products or ()
 
     def categories(self) -> list[CategoryCount]:
         self.ensure_loaded()

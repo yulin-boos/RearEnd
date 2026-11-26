@@ -44,4 +44,5 @@ def register_error_handlers(application: FastAPI):
     @application.exception_handler(Exception)
     async def internal_error(request: Request, exc: Exception):
         logger.error("Request failed: %s", request.url.path, exc_info=exc)
-        return JSONResponse({"error": {"code": "internal_error", "message": "图片识别失败，请检查服务日志"}}, status_code=500)
+        return JSONResponse({"error": {"code": "internal_error", "message": "服务暂时异常，请稍后重试"}},
+                            status_code=500, headers={"Cache-Control": "no-store"})

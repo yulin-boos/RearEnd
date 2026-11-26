@@ -74,7 +74,10 @@ class ChatStore:
             if row["revision"] != revision:
                 raise ChatError(409, "conversation_changed", "这段对话已更新，请稍后重新发送。")
             history = json.loads(row["history"])
-            history.extend([{"role": "user", "content": question}, {"role": "assistant", "content": reply}])
+            assistant_message = {"role": "assistant", "content": reply}
+            if metadata and metadata.get("agent_products"):
+                assistant_message["products"] = metadata["agent_products"]
+            history.extend([{"role": "user", "content": question}, assistant_message])
             history = history[-self.history_turns * 2:]
             context = json.loads(row["context"])
             if metadata and "guidance_state" in metadata:
