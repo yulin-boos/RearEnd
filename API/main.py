@@ -8,12 +8,13 @@ from starlette.concurrency import run_in_threadpool
 from API.errors import register_error_handlers
 from API.middleware import PrivateResponseMiddleware, UploadLimitMiddleware
 from API.routes import agent, briefing, chat, community, guidance, health, knowledge, market, products, recognition, seedlings, users
-from API.routes import orders
+from API.routes import admin, orders
 from Agent.advisories import PlantingBriefingService
 from Agent.service import AgentService
 from Chat.deepseek import DeepSeekClient
 from Chat.service import ChatService
 from Common.config import Settings
+from Common.publication import PublicationStore
 from Community.store import CommunityStore
 from Common.database import Database
 from Jev.guard import JevGuard
@@ -34,7 +35,10 @@ def create_app(settings: Settings | None = None, service_factory: Callable = Yol
     @asynccontextmanager
     async def lifespan(application: FastAPI):
         database = Database(settings) if settings.database_backend == "mysql" else None
-        market_service = MarketPriceService()
+        publication = PublicationStore(settings.chat_db_path.parent / 'publication.sqlite3')
+        await run_in_threadpool(publication.initialize)
+        application.state.publication = publication
+        market_service = MarketPriceService(publication=publication)
         application.state.market_prices = market_service
         community = CommunityStore(settings.chat_db_path.parent / 'community')
         await run_in_threadpool(community.initialize)
@@ -49,12 +53,13 @@ def create_app(settings: Settings | None = None, service_factory: Callable = Yol
                 await run_in_threadpool(database.verify_schema)
                 application.state.product_catalog = MySQLProductCatalog(database, settings.product_data_dir)
                 await run_in_threadpool(application.state.product_catalog.ensure_loaded)
+            application.state.product_catalog.publication = publication
             application.state.database = database
             await run_in_threadpool(user_store.initialize)
             await chat_service.initialize()
             application.state.planting_briefing = PlantingBriefingService(market_service.client, application.state.product_catalog)
             agent_service = AgentService(settings, chat_service, market_service, application.state.product_catalog,
-                                         application.state.planting_briefing)
+                                         application.state.planting_briefing, publication)
             await agent_service.initialize()
             application.state.agent = agent_service
             settings.result_dir.mkdir(parents=True, exist_ok=True)
@@ -108,6 +113,7 @@ def create_app(settings: Settings | None = None, service_factory: Callable = Yol
     application.include_router(products.router)
     application.include_router(orders.router)
     application.include_router(users.router)
+    application.include_router(admin.router)
     return application
 
 

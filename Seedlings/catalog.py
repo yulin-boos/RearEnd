@@ -49,3 +49,24 @@ def read_catalog() -> SeedlingCatalog:
             or any(item.category not in catalog.categories for item in catalog.offers)):
         raise ValueError('invalid seedling catalog references')
     return catalog
+
+
+def published_catalog(publication=None) -> SeedlingCatalog:
+    catalog = read_catalog()
+    disabled = publication.disabled('seedlings') if publication else set()
+    if not disabled:
+        return catalog
+    catalog.offers = [offer for offer in catalog.offers if offer.id not in disabled]
+    nurseries = []
+    for nursery in catalog.nurseries:
+        offers = [offer for offer in catalog.offers if offer.shopName == nursery.name]
+        if offers:
+            images = {offer.image for offer in offers}
+            nursery.images = [path for path in nursery.images if path in images] or [offers[0].image]
+            titles = {offer.title for offer in offers}
+            nursery.varieties = [title for title in nursery.varieties if title in titles] or [offers[0].title]
+            nurseries.append(nursery)
+    catalog.nurseries = nurseries
+    categories = {offer.category for offer in catalog.offers}
+    catalog.categories = [category for category in catalog.categories if category in categories]
+    return catalog

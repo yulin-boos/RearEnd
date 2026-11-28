@@ -128,16 +128,22 @@ class CommunityStore:
             return {'posts': [self._format(db, row, viewer) for row in visible],
                     'next_cursor': visible[-1]['seq'] if len(rows) > limit else None}
 
-    def delete(self, post_id, user_id):
+    def delete(self, post_id, user_id, *, moderate=False):
         with self.connect() as db:
             row = db.execute('SELECT user_id FROM posts WHERE id=?', (post_id,)).fetchone()
             if row is None: raise HTTPException(404, '动态不存在')
-            if row['user_id'] != user_id: raise HTTPException(403, '只能删除自己的动态')
+            if not moderate and row['user_id'] != user_id: raise HTTPException(403, '只能删除自己的动态')
             names = [r['id'] for r in db.execute('SELECT id FROM photos WHERE post_id=?', (post_id,))]
             db.execute('DELETE FROM posts WHERE id=?', (post_id,))
         for name in names:
             try: (self.photos / f'{name}.jpg').unlink(missing_ok=True)
             except OSError: pass
+
+    def delete_comment(self, post_id, comment_id):
+        with self.connect() as db:
+            deleted = db.execute('DELETE FROM comments WHERE post_id=? AND id=?', (post_id, comment_id))
+            if deleted.rowcount == 0:
+                raise HTTPException(404, '评论不存在')
 
     def set_like(self, post_id, user_id, liked):
         with self.connect() as db:

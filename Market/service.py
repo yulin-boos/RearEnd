@@ -22,6 +22,11 @@ class MarketSourceError(Exception):
     pass
 
 
+async def check_market_source(publication, scope):
+    if publication and scope in await asyncio.to_thread(publication.disabled, 'market'):
+        raise MarketSourceError('管理员已暂停此行情来源')
+
+
 class ReportLinks(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -122,7 +127,8 @@ def parse_beijing(data: dict) -> list[MarketQuote]:
 
 
 class MarketPriceService:
-    def __init__(self, client: httpx.AsyncClient | None = None):
+    def __init__(self, client: httpx.AsyncClient | None = None, publication=None):
+        self.publication = publication
         self.client = client or httpx.AsyncClient(timeout=15, follow_redirects=False)
         self.cache: dict[tuple, tuple[float, MarketPrices]] = {}
         self.lock = asyncio.Lock()
@@ -133,6 +139,7 @@ class MarketPriceService:
     async def get(self, scope: str, query: str = "", page: int = 1) -> MarketPrices:
         key = (scope, query.strip(), page)
         async with self.lock:
+            await check_market_source(self.publication, scope)
             cached = self.cache.get(key)
             if cached and monotonic() - cached[0] < 600:
                 return cached[1]

@@ -5,11 +5,12 @@ from time import monotonic
 
 import httpx
 
-from Market.service import BEIJING_SOURCE, BEIJING_URL, REPORTS_URL, MarketSourceError, ReportLinks, parse_beijing, parse_national
+from Market.service import BEIJING_SOURCE, BEIJING_URL, REPORTS_URL, MarketSourceError, ReportLinks, check_market_source, parse_beijing, parse_national
 
 
 class MarketTrendService:
-    def __init__(self, client):
+    def __init__(self, client, publication=None):
+        self.publication = publication
         self.client = client
         self.cache = {}
         self.lock = asyncio.Lock()
@@ -17,6 +18,7 @@ class MarketTrendService:
     async def get(self, scope, name, unit, origin, specification):
         key = (scope, name, unit, origin, specification)
         async with self.lock:
+            await check_market_source(self.publication, scope)
             cached = self.cache.get(key)
             if cached and monotonic() - cached[0] < 600:
                 return cached[1]

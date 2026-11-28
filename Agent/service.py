@@ -13,7 +13,7 @@ from Chat.store import ChatStore
 from Common.errors import ChatError
 from Jev.guard import probability
 from Market.service import MarketSourceError
-from Seedlings.catalog import read_catalog
+from Seedlings.catalog import published_catalog
 from Agent.advisories import PlantingLocation
 
 logger = logging.getLogger(__name__)
@@ -87,12 +87,13 @@ class MarketArgs(BaseModel):
 
 
 class AgentService:
-    def __init__(self, settings, chat, market, catalog, briefing=None):
+    def __init__(self, settings, chat, market, catalog, briefing=None, publication=None):
         self.settings = settings
         self.chat = chat
         self.market = market
         self.catalog = catalog
         self.briefing = briefing
+        self.publication = publication
         self.store = ChatStore(settings.chat_db_path.parent / 'agent' / 'conversations.sqlite3',
                                settings.chat_session_ttl_seconds, settings.chat_history_turns)
         self.locks = WeakValueDictionary()
@@ -146,6 +147,8 @@ class AgentService:
 
     async def run_tool(self, name, arguments, location=None):
         try:
+            if self.publication and name in await run_in_threadpool(self.publication.disabled, 'agent'):
+                return {'error': '管理员已停用此工具'}
             if len(arguments) > 2048: raise ValueError()
             raw = json.loads(arguments)
             if not isinstance(raw, dict): raise ValueError()
@@ -175,7 +178,7 @@ class AgentService:
                                   for p in page.products]}
             args = SearchArgs.model_validate(raw)
             if name == 'seedlings':
-                data = await run_in_threadpool(read_catalog)
+                data = await run_in_threadpool(published_catalog, self.publication)
                 query = args.query.casefold()
                 matches = [item for item in data.offers if query in (item.title + item.category + item.shopName + item.place).casefold()]
                 return {'source': data.source, 'captured_at': data.capturedAt, 'note': '历史快照，价格和供货以原页面为准',
@@ -188,8 +191,8 @@ class AgentService:
             return {'error': '不支持此工具'}
         except (ValidationError, ValueError, TypeError, json.JSONDecodeError):
             return {'error': '查询参数无效，请调整后重试'}
-        except MarketSourceError:
-            return {'error': '行情来源暂时不可用，请稍后重试'}
+        except MarketSourceError as error:
+            return {'error': str(error)}
         except Exception:
             logger.exception('Agent tool failed: %s', name)
             return {'error': '该数据来源暂不可用，请稍后重试'}
@@ -216,7 +219,15 @@ class AgentService:
                 products = []
                 call_count = 0
                 for _ in range(4):
-                    message = await self.chat.client.complete_tools(messages, TOOLS)
+                    disabled = await run_in_threadpool(self.publication.disabled, 'agent') if self.publication else set()
+                    tools = [tool for tool in TOOLS if tool['function']['name'] not in disabled]
+                    if tools:
+                        message = await self.chat.client.complete_tools(messages, tools)
+                    else:
+                        answer = await self.chat.client.complete(messages)
+                        if answer['truncated']:
+                            raise ChatError(502, 'deepseek_invalid_response', '智能服务回复不完整，请稍后重试。')
+                        message = {'role': 'assistant', 'content': answer['reply']}
                     calls = message.get('tool_calls')
                     if not calls:
                         reply = message['content']
@@ -237,7 +248,8 @@ class AgentService:
                         if name == 'farm_supplies': products = result.get('items', [])
                         if name == 'planting_briefing':
                             products = [p for card in result.get('advisories', []) for p in card.get('products', [])][:6]
-                        if name in {'market_prices', 'seedlings', 'farm_supplies', 'plant_knowledge', 'planting_briefing'}: used.append(name)
+                        if 'error' not in result and any(tool['function']['name'] == name for tool in tools):
+                            used.append(name)
                         messages.append({'role': 'tool', 'tool_call_id': call['id'],
                                          'content': json.dumps(result, ensure_ascii=False, separators=(',', ':'))})
                 raise ChatError(502, 'agent_tool_limit', '暂时无法完成查询，请简化问题后重试。')

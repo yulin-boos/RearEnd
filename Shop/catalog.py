@@ -30,6 +30,7 @@ class ProductCatalog:
         self._images: dict[str, Path] = {}
         self._category_names = dict(CATEGORY_NAMES)
         self._lock = Lock()
+        self.publication = None
 
     def ensure_loaded(self):
         if self._products is not None:
@@ -79,8 +80,7 @@ class ProductCatalog:
         self._by_id, self._images, self._products = by_id, images, tuple(products)
 
     def list(self, *, limit=24, offset=0, q=None, category=None, sort="default", min_price=None, max_price=None) -> ProductPage:
-        self.ensure_loaded()
-        products = list(self._products or ())
+        products = list(self.snapshot())
         if category:
             products = [product for product in products if product.category == category]
         if min_price is not None:
@@ -101,18 +101,25 @@ class ProductCatalog:
             products = sorted(products, key=lambda product: product.price, reverse=sort == "price_desc")
         return ProductPage(products=products[offset:offset + limit], total=len(products), offset=offset, limit=limit)
 
-    def snapshot(self) -> tuple[AgriProduct, ...]:
+    def source_products(self) -> tuple[AgriProduct, ...]:
         self.ensure_loaded()
         return self._products or ()
 
+    def snapshot(self) -> tuple[AgriProduct, ...]:
+        products = self.source_products()
+        disabled = self.publication.disabled("products") if self.publication else set()
+        return tuple(p for p in products if p.id not in disabled) if disabled else products
+
     def categories(self) -> list[CategoryCount]:
-        self.ensure_loaded()
+        products = self.snapshot()
         return [CategoryCount(id=identifier, name=name,
-                              count=sum(product.category == identifier for product in self._products or ()))
+                              count=sum(product.category == identifier for product in products))
                 for identifier, name in self._category_names.items()]
 
     def get(self, identifier: str) -> AgriProduct | None:
         self.ensure_loaded()
+        if self.publication and identifier in self.publication.disabled("products"):
+            return None
         return self._by_id.get(identifier)
 
     def get_image(self, filename: str) -> Path | None:

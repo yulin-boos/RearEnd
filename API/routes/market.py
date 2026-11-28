@@ -27,7 +27,7 @@ async def market_trends(request: Request, scope: Literal['national', 'beijing'],
                         specification: Annotated[str, Query(max_length=100)] = ''):
     service = getattr(request.app.state, 'market_trends', None)
     if service is None:
-        service = MarketTrendService(request.app.state.market_prices.client)
+        service = MarketTrendService(request.app.state.market_prices.client, getattr(request.app.state, 'publication', None))
         request.app.state.market_trends = service
     try:
         return await service.get(scope, name, unit, origin, specification)
