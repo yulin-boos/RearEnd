@@ -8,7 +8,7 @@ from starlette.concurrency import run_in_threadpool
 from API.errors import register_error_handlers
 from API.middleware import PrivateResponseMiddleware, UploadLimitMiddleware
 from API.routes import agent, briefing, chat, community, guidance, health, knowledge, market, products, recognition, seedlings, users
-from API.routes import admin, orders
+from API.routes import admin, orders, sms
 from Agent.advisories import PlantingBriefingService
 from Agent.service import AgentService
 from Chat.deepseek import DeepSeekClient
@@ -23,6 +23,7 @@ from Shop.catalog import ProductCatalog
 from Shop.mysql_catalog import MySQLProductCatalog
 from Shop.orders import OrderStore
 from Users.store import UserStore
+from Users.sms import AliyunSms, SmsChallenges
 from Users.mysql_store import MySQLUserStore
 from Visual.recognition.images import cleanup_results
 from Visual.recognition.recognizer import YoloRecognizer
@@ -38,6 +39,8 @@ def create_app(settings: Settings | None = None, service_factory: Callable = Yol
         publication = PublicationStore(settings.chat_db_path.parent / 'publication.sqlite3')
         await run_in_threadpool(publication.initialize)
         application.state.publication = publication
+        application.state.sms = SmsChallenges(settings.chat_db_path.parent / "sms.sqlite3", AliyunSms(settings))
+        await run_in_threadpool(application.state.sms.initialize)
         market_service = MarketPriceService(publication=publication)
         application.state.market_prices = market_service
         community = CommunityStore(settings.chat_db_path.parent / 'community')
@@ -113,6 +116,7 @@ def create_app(settings: Settings | None = None, service_factory: Callable = Yol
     application.include_router(products.router)
     application.include_router(orders.router)
     application.include_router(users.router)
+    application.include_router(sms.router)
     application.include_router(admin.router)
     return application
 

@@ -147,6 +147,14 @@ RearEnd/
 
 目标库已有数据时，工具拒绝覆盖。日常启动无需再次迁移。
 
+## 短信验证码登录
+
+已注册用户用账号密码登录后，在「我的 → 我的服务 → 登录手机号」输入中国大陆手机号，填写短信验证码和当前密码完成绑定或换绑。下次在登录页选择「短信验证码登录」即可进入原账号。历史资料中的联系电话不会自动成为登录手机号。
+
+服务端使用阿里云号码认证 PNVS。在 `Visual/.env` 中按照 `Visual/.env.example` 设置 `SMS_ACCESS_KEY_ID`、`SMS_ACCESS_KEY_SECRET`、`SMS_SIGN_NAME` 和 `SMS_TEMPLATE_CODE`，随后重启服务。使用可以调用 `dypns:SendSmsVerifyCode`、`dypns:CheckSmsVerifyCode` 的 RAM 凭据，选择控制台配套的赠送签名和含 `code`、`min` 参数的验证码模板。生产客户端通过 HTTPS 访问后端。[阿里云短信认证接入文档](https://help.aliyun.com/zh/pnvs/developer-reference/the-server-integration-1)
+
+SQLite 启动时自动建立登录手机号唯一索引。已有 MySQL 库在启用短信登录前执行一次 [登录手机号迁移](docs/sql/add_login_phone.sql)，新库直接使用完整建表脚本。验证码有效期为 5 分钟，每次最多校验 5 次，同一号码 60 秒后可重发。短信请求状态和限额保存在 `CHAT_DB_PATH` 同目录的 `sms.sqlite3`，同一部署的服务进程共用此文件。接口测试使用隔离的短信网关，运行 `python -m pytest tests/test_sms_login.py` 即可验证绑定和登录。
+
 ## 验证
 
 在 `RearEnd` 中执行：

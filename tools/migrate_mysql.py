@@ -64,9 +64,10 @@ def collect(settings, backup_dir, apply):
 
 def import_rows(cursor, data):
     for row in data["users"]:
-        cursor.execute("""INSERT INTO users (id,username,password_hash,nickname,phone,bio,role,created_at,updated_at)
-            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)""", (row["id"], row["username"], row["password_hash"],
-            row["nickname"], row["phone"], row["bio"], row.get("role", "user"), utc_datetime(row["created_at"]), utc_datetime(row["updated_at"])))
+        cursor.execute("""INSERT INTO users (id,username,password_hash,nickname,phone,login_phone,bio,role,created_at,updated_at)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""", (row["id"], row["username"], row["password_hash"],
+            row["nickname"], row["phone"], row.get("login_phone"), row["bio"], row.get("role", "user"),
+            utc_datetime(row["created_at"]), utc_datetime(row["updated_at"])))
     for row in data["auth_sessions"]:
         cursor.execute("INSERT INTO auth_sessions (token_hash,user_id,created_at,expires_at) VALUES (%s,%s,%s,%s)",
                        (row["token_hash"], row["user_id"], utc_datetime(row["created_at"]), utc_datetime(row["expires_at"])))

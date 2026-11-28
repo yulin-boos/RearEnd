@@ -57,6 +57,10 @@ class Settings(BaseModel):
     chat_history_turns: int = Field(default=10, ge=1, le=100)
     chat_context_top_k: int = Field(default=5, ge=1, le=50)
     auth_session_ttl_seconds: int = Field(default=604800, ge=300, le=2592000)
+    sms_access_key_id: SecretStr | None = Field(default=None, repr=False, exclude=True)
+    sms_access_key_secret: SecretStr | None = Field(default=None, repr=False, exclude=True)
+    sms_sign_name: str = ""
+    sms_template_code: str = ""
     knowledge_db_path: Path = ROOT / "storage" / "knowledge.sqlite3"
     knowledge_min_value: float = Field(default=0.8, ge=0.5, le=1)
     knowledge_min_match: float = Field(default=0.85, ge=0.5, le=1)
@@ -65,7 +69,7 @@ class Settings(BaseModel):
     knowledge_direct_enabled: bool = True
     knowledge_direct_min_match: float = Field(default=0.85, ge=0.5, le=1)
 
-    @field_validator("deepseek_api_key", "typesafe_api_key", "db_password", mode="before")
+    @field_validator("deepseek_api_key", "typesafe_api_key", "db_password", "sms_access_key_id", "sms_access_key_secret", mode="before")
     @classmethod
     def empty_key_is_unconfigured(cls, value):
         if isinstance(value, str):
@@ -109,6 +113,8 @@ class Settings(BaseModel):
             "chat_session_ttl_seconds": "CHAT_SESSION_TTL_SECONDS", "chat_history_turns": "CHAT_HISTORY_TURNS",
             "chat_context_top_k": "CHAT_CONTEXT_TOP_K",
             "auth_session_ttl_seconds": "AUTH_SESSION_TTL_SECONDS",
+            "sms_access_key_id": "SMS_ACCESS_KEY_ID", "sms_access_key_secret": "SMS_ACCESS_KEY_SECRET",
+            "sms_sign_name": "SMS_SIGN_NAME", "sms_template_code": "SMS_TEMPLATE_CODE",
             "knowledge_db_path": "KNOWLEDGE_DB_PATH", "knowledge_min_value": "KNOWLEDGE_MIN_VALUE",
             "knowledge_min_match": "KNOWLEDGE_MIN_MATCH", "knowledge_top_k": "KNOWLEDGE_TOP_K",
             "knowledge_candidate_limit": "KNOWLEDGE_CANDIDATE_LIMIT",

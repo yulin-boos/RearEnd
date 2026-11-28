@@ -28,6 +28,7 @@ class UserStore:
     def initialize(self):
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.connection() as connection:
+            connection.execute("BEGIN IMMEDIATE")
             connection.execute("""CREATE TABLE IF NOT EXISTS users (
                 id TEXT PRIMARY KEY,
                 username TEXT NOT NULL UNIQUE COLLATE NOCASE,
@@ -42,6 +43,9 @@ class UserStore:
             columns = {row["name"] for row in connection.execute("PRAGMA table_info(users)")}
             if "role" not in columns:
                 connection.execute("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin'))")
+            if "login_phone" not in columns:
+                connection.execute("ALTER TABLE users ADD COLUMN login_phone TEXT")
+            connection.execute("CREATE UNIQUE INDEX IF NOT EXISTS uq_users_login_phone ON users(login_phone)")
             connection.execute("CREATE INDEX IF NOT EXISTS users_role_id ON users(role, id)")
             connection.execute("""CREATE TABLE IF NOT EXISTS auth_sessions (
                 token_hash TEXT PRIMARY KEY,
@@ -102,6 +106,34 @@ class UserStore:
         if row is None:
             raise UserError(401, "invalid_session", "登录已失效，请重新登录。")
         return self.profile(row)
+
+    def phone_owner(self, phone):
+        with self.connection() as db:
+            row = db.execute("SELECT id FROM users WHERE login_phone=?", (phone,)).fetchone()
+            return row["id"] if row else ""
+
+    def login_phone(self, user_id):
+        with self.connection() as db:
+            return db.execute("SELECT login_phone FROM users WHERE id=?", (user_id,)).fetchone()[0]
+
+    def bind_phone(self, user_id, phone, password):
+        try:
+            with self.connection() as db:
+                db.execute("BEGIN IMMEDIATE")
+                user = db.execute("SELECT password_hash FROM users WHERE id=?", (user_id,)).fetchone()
+                if not user or not verify_password(password, user["password_hash"]):
+                    raise UserError(400, "binding_password_invalid", "当前账号密码不正确，请重新获取验证码后绑定。")
+                db.execute("UPDATE users SET login_phone=?,updated_at=? WHERE id=?", (phone, time.time(), user_id))
+        except sqlite3.IntegrityError:
+            raise UserError(409, "phone_in_use", "该手机号已绑定其他账号。") from None
+
+    def login_by_phone(self, user_id, phone):
+        with self.connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT * FROM users WHERE id=? AND login_phone=?", (user_id, phone)).fetchone()
+            if not row:
+                raise UserError(409, "phone_not_bound", "请先用账号密码登录，在「我的」里绑定登录手机号。")
+            return self._session(db, self.profile(row))
 
     def logout(self, token: str):
         with self.connection() as connection:

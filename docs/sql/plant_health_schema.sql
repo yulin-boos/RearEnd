@@ -14,12 +14,14 @@ CREATE TABLE users (
     password_hash VARCHAR(255) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     nickname VARCHAR(20) NOT NULL,
     phone VARCHAR(30) NOT NULL DEFAULT '',
+    login_phone CHAR(11) CHARACTER SET ascii COLLATE ascii_bin NULL,
     bio VARCHAR(80) NOT NULL DEFAULT '',
     role VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT 'user',
     created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     PRIMARY KEY (id),
     UNIQUE KEY uq_users_username (username),
+    UNIQUE KEY uq_users_login_phone (login_phone),
     KEY ix_users_role_id (role, id),
     CONSTRAINT ck_users_role CHECK (role IN ('user', 'admin'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='平台用户及个人资料';

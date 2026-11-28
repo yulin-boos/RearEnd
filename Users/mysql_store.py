@@ -77,6 +77,39 @@ class MySQLUserStore:
         with self.database.cursor() as cursor:
             cursor.execute("DELETE FROM auth_sessions WHERE token_hash=%s", (token_hash(token),))
 
+    def phone_owner(self, phone):
+        with self.database.cursor() as cursor:
+            cursor.execute("SELECT id FROM users WHERE login_phone=%s", (phone,))
+            row = cursor.fetchone()
+            return row["id"] if row else ""
+
+    def login_phone(self, user_id):
+        with self.database.cursor() as cursor:
+            cursor.execute("SELECT login_phone FROM users WHERE id=%s", (user_id,))
+            return cursor.fetchone()["login_phone"]
+
+    def bind_phone(self, user_id, phone, password):
+        try:
+            with self.database.cursor() as cursor:
+                cursor.execute("SELECT password_hash FROM users WHERE id=%s FOR UPDATE", (user_id,))
+                row = cursor.fetchone()
+                if not row or not verify_password(password, row["password_hash"]):
+                    raise UserError(400, "binding_password_invalid", "当前账号密码不正确，请重新获取验证码后绑定。")
+                cursor.execute("UPDATE users SET login_phone=%s,updated_at=%s WHERE id=%s",
+                               (phone, utc_datetime(time.time()), user_id))
+        except pymysql.IntegrityError as error:
+            if error.args[0] != 1062:
+                raise
+            raise UserError(409, "phone_in_use", "该手机号已绑定其他账号。") from None
+
+    def login_by_phone(self, user_id, phone):
+        with self.database.cursor() as cursor:
+            cursor.execute("SELECT * FROM users WHERE id=%s AND login_phone=%s FOR UPDATE", (user_id, phone))
+            row = cursor.fetchone()
+            if not row:
+                raise UserError(409, "phone_not_bound", "请先用账号密码登录，在「我的」里绑定登录手机号。")
+            return self._session(cursor, self.profile(row))
+
     def update_profile(self, identifier, body):
         changes = body.model_dump(exclude_unset=True)
         assignments = ",".join(field + "=%s" for field in changes)
